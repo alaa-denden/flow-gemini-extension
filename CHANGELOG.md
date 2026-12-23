@@ -4,6 +4,11 @@ All notable changes to **`flow-gemini-extension`** are documented here. Built on
 
 ## [Unreleased]
 ### Added
+- **Next-Gen `Images Studio` v2 (`/images`)** redesign (dark obsidian glass aesthetic, ambient cyan/indigo glow, separate from Film Studio).
+- **Unified grouped Smart Tool dropdown** inside Circle-to-Edit (`Manual Draw`: Circle, Box, Freehand Pen | `Magic · Auto-Detect`: **Magic Wand** offline flood-fill with sensitivity slider, **Auto-Detect Objects** lazy COCO-SSD local AI, and **Gemini Vision Scan** semantic AI via `POST /api/vision_detect` & `src/vision.ts`).
+- Inline secret-safe Google AI Studio key setup card (validated & stored `0600` in `~/.flow-mcp/gemini-key`).
+- Badge clamping fix so numbered markers stay fully visible on edge-to-edge detected zones.
+- Unit tests for `parseVisionBoxes()` (`43/43` tests passing).
 - Dedicated **Images Studio** page (`/images`) separated from Film Studio, with `Model`, 14 formats, `Count (1–4)`, `1K`/`2K` quality, **Bulk Batch (up to 50 parallel images)**, reusable **Character creation/chips**, and reference uploads.
 - **Circle-to-Edit** multi-zone color-coded visual annotation editor: draw circles, boxes, or freehand pen loops in distinct auto-rotating colors, attach a note to each zone, and submit **clean original + color-coded guide** in a single 0-credit Nano Banana 3 edit pass.
 

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CACHE_DIR as CAPTIONS_DIR } from "./captions.js";
 import { HOME_DIR } from "./chrome.js";
 import { OUTPUT_ROOT, shapes, type Core } from "./core.js";
+import { detectObjectsWithGemini } from "./vision.js";
 
 export const PORT = Number(process.env.FLOW_MCP_PORT ?? 8787);
 export const TOKEN_FILE = join(HOME_DIR, "token");
@@ -95,6 +96,15 @@ export async function startServer(core: Core): Promise<ServerRole> {
         const path = join(UPLOAD_DIR, `${randomBytes(4).toString("hex")}-${name}`);
         writeFileSync(path, await readBody(req, MAX_UPLOAD));
         return json(res, 200, { path });
+      }
+
+      if (req.method === "POST" && url.pathname === "/api/vision_detect") {
+        const raw = (await readBody(req, 64 * 1024)).toString() || "{}";
+        const { path: targetPath } = z.object({ path: z.string().min(1) }).parse(JSON.parse(raw));
+        if (!(inside(targetPath, OUTPUT_ROOT) || inside(targetPath, UPLOAD_DIR)) || !existsSync(targetPath)) {
+          return json(res, 404, { error: "Image not found inside output or upload directory." });
+        }
+        return json(res, 200, await detectObjectsWithGemini(targetPath));
       }
 
       const method = url.pathname.match(/^\/api\/(\w+)$/)?.[1] as keyof Core | undefined;

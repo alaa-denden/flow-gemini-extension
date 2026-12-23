@@ -12,6 +12,7 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 const { moveFile } = await import("../dist/platform.js");
 const { estimateSceneCredits, planCost, runDoctor } = await import("../dist/doctor.js");
 const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.js");
+const { parseVisionBoxes } = await import("../dist/vision.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -207,5 +208,25 @@ describe("Gemini CLI extension packaging", () => {
       assert.match(content, /^description\s*=\s*".+"/m, `${f} missing description`);
       assert.match(content, /^prompt\s*=\s*"""/m, `${f} missing prompt`);
     }
+  });
+});
+
+describe("parseVisionBoxes (Gemini Vision Scan)", () => {
+  test("parses fenced JSON, clamps bounds, and drops invalid boxes", () => {
+    const raw = "```json\n" + JSON.stringify([
+      { label: "wooden table", box_2d: [600, -10, 1020, 990] },
+      { label: "tiny noise", box_2d: [100, 100, 102, 102] },
+      { label: "", box_2d: [10, 10, 500, 500] },
+      { label: "hanging lantern", box_2d: [120, 700, 460, 910] },
+    ]) + "\n```";
+    const out = parseVisionBoxes(raw);
+    assert.deepEqual(out, [
+      { label: "wooden table", box_2d: [600, 0, 1000, 990] },
+      { label: "hanging lantern", box_2d: [120, 700, 460, 910] },
+    ]);
+  });
+
+  test("returns empty array on malformed JSON", () => {
+    assert.deepEqual(parseVisionBoxes("not json"), []);
   });
 });

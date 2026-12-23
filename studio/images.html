@@ -3,32 +3,37 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Images Studio · Flow</title>
+<title>Images Studio · Next-Gen Visual Workspace</title>
 <style>
   :root {
-    --bg: #0B0E14;
-    --panel: #111622;
-    --card: #151C2B;
-    --border: rgba(148, 163, 184, 0.16);
-    --border-strong: rgba(56, 189, 248, 0.42);
-    --text: #F1F5F9;
+    --bg: #07090F;
+    --bg-2: #0C101A;
+    --glass: rgba(15, 20, 32, 0.78);
+    --surface: rgba(20, 26, 42, 0.9);
+    --border: rgba(148, 163, 184, 0.14);
+    --border-hi: rgba(56, 189, 248, 0.45);
+    --text: #F8FAFC;
     --muted: #94A3B8;
     --cyan: #38BDF8;
-    --cyan-dim: rgba(56, 189, 248, 0.12);
+    --indigo: #818CF8;
+    --violet: #A78BFA;
     --amber: #F59E0B;
     --ok: #34D399;
     --bad: #F87171;
-    --radius: 14px;
+    --radius: 16px;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   body {
-    background: var(--bg);
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 460px at 8% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+      radial-gradient(800px 440px at 94% 0%, rgba(129, 140, 248, 0.14), transparent 58%),
+      linear-gradient(180deg, var(--bg), var(--bg-2));
     color: var(--text);
     font-family: var(--sans);
-    min-height: 100vh;
     line-height: 1.45;
   }
   a { color: inherit; text-decoration: none; }
@@ -37,171 +42,198 @@
   header {
     position: sticky; top: 0; z-index: 30;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 14px 24px;
-    background: rgba(11, 14, 20, 0.88);
-    backdrop-filter: blur(12px);
+    padding: 13px 26px;
+    background: rgba(7, 9, 15, 0.78);
+    backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
   }
   .brand { display: flex; align-items: center; gap: 14px; }
-  .brand h1 { font-size: 20px; letter-spacing: 0.04em; font-weight: 800; }
-  .brand h1 span { color: var(--cyan); }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #0EA5E9, #6366F1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #fff;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+  }
+  .brand h1 { font-size: 18px; letter-spacing: 0.02em; font-weight: 800; }
+  .brand h1 span {
+    background: linear-gradient(90deg, #38BDF8, #A78BFA);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .navlink {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 14px; border-radius: 999px;
+    padding: 6px 13px; border-radius: 999px;
     border: 1px solid var(--border);
-    font-size: 13px; color: var(--muted);
-    background: var(--panel);
-    transition: border-color .15s, color .15s;
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
+    background: rgba(255, 255, 255, 0.03);
+    transition: border-color .15s, color .15s, background .15s;
   }
-  .navlink:hover { border-color: var(--border-strong); color: var(--text); }
-  .pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .navlink:hover { border-color: var(--border-hi); color: var(--text); background: rgba(56, 189, 248, 0.08); }
+  .pills { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
   .pill {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 6px 12px; border-radius: 999px;
     font-size: 12.5px; font-weight: 600;
-    background: var(--panel); border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
   .dot.bad { background: var(--bad); }
 
   main {
     display: grid;
-    grid-template-columns: minmax(380px, 470px) 1fr;
+    grid-template-columns: minmax(380px, 456px) 1fr;
     gap: 20px;
-    max-width: 1520px;
+    max-width: 1560px;
     margin: 0 auto;
-    padding: 20px 24px 40px;
+    padding: 20px 26px 40px;
     align-items: start;
   }
   @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
 
   .panel {
-    background: var(--panel);
+    background: var(--glass);
+    backdrop-filter: blur(14px);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.34);
   }
   .panel h2 {
-    font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
   }
   .panel h2 small { font-size: 11.5px; color: var(--cyan); text-transform: none; letter-spacing: 0; font-weight: 600; }
 
   .mode-switch {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    padding: 4px; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 10px; margin-bottom: 14px;
+    padding: 4px; background: rgba(7, 9, 15, 0.8);
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
   }
   .mode-switch button {
-    padding: 8px 10px; border-radius: 7px; border: 0; background: transparent;
-    color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all .15s;
   }
-  .mode-switch button.on { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-strong); }
+  .mode-switch button.on {
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(129,140,248,0.16));
+    color: #E0F2FE; border-color: var(--border-hi);
+  }
 
   label.lbl {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em;
-    color: var(--muted); margin: 12px 0 6px; font-weight: 600;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 12px 0 6px; font-weight: 700;
   }
-  textarea, input[type="text"], select {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
-    transition: border-color .15s;
+  textarea, input[type="text"], input[type="password"], select {
+    width: 100%; background: rgba(7, 9, 15, 0.78);
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; font-size: 13.5px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
   }
-  textarea:focus, input:focus, select:focus { border-color: var(--cyan); }
-  textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
+  select option, select optgroup { background: #0F1420; color: var(--text); }
+  textarea:focus, input:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+  }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  .seg { display: flex; gap: 4px; background: var(--bg); padding: 4px; border: 1px solid var(--border); border-radius: 10px; }
-  .seg button {
-    flex: 1; padding: 7px 6px; border: 0; border-radius: 7px;
-    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  .seg {
+    display: flex; gap: 4px; background: rgba(7, 9, 15, 0.78);
+    padding: 4px; border: 1px solid var(--border); border-radius: 11px;
   }
-  .seg button.on { background: #E2E8F0; color: #0B0E14; }
-  .seg button:disabled { cursor: not-allowed; opacity: 0.4; }
+  .seg button {
+    flex: 1; padding: 7px 6px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+  .seg button.on { background: linear-gradient(135deg, #F8FAFC, #CBD5E1); color: #07090F; }
+  .seg button:disabled { cursor: not-allowed; opacity: 0.35; }
 
   .refs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
   .ref-chip {
-    position: relative; display: inline-flex; align-items: center; gap: 7px;
+    display: inline-flex; align-items: center; gap: 7px;
     padding: 4px 10px 4px 4px; border-radius: 10px;
-    background: var(--card); border: 1px solid var(--border-strong); font-size: 12.5px;
-    max-width: 190px;
+    background: var(--surface); border: 1px solid var(--border-hi);
+    font-size: 12px; max-width: 190px;
   }
-  .ref-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+  .ref-chip img { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
   .ref-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ref-chip button {
-    border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px;
-  }
+  .ref-chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px; }
   .ref-chip button:hover { color: var(--bad); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     border: 1px solid var(--border); border-radius: 10px;
-    background: var(--card); color: var(--text);
-    padding: 9px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
-    transition: border-color .15s, background .15s, opacity .15s;
+    background: rgba(255, 255, 255, 0.04); color: var(--text);
+    padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .15s;
   }
-  .btn:hover:not(:disabled) { border-color: var(--border-strong); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:hover:not(:disabled) { border-color: var(--border-hi); background: rgba(56, 189, 248, 0.09); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   .btn.primary {
     width: 100%; margin-top: 14px; padding: 13px 16px;
-    background: linear-gradient(135deg, #0EA5E9, #2563EB);
-    border: 0; color: #fff; font-size: 15px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25);
+    background: linear-gradient(135deg, #0EA5E9, #6366F1);
+    border: 0; color: #fff; font-size: 14.5px; font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(56, 189, 248, 0.24);
+  }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn.magic {
+    border-color: rgba(167, 139, 250, 0.48);
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(56, 189, 248, 0.14));
+    color: #E9D5FF;
   }
   .btn.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-  .btn.danger { border-color: rgba(248, 113, 113, 0.45); color: var(--bad); }
+  .btn.danger { border-color: rgba(248, 113, 113, 0.4); color: var(--bad); }
   .btn.chip { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
-  .btn.active-tool { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
 
   .note {
-    margin-top: 10px; padding: 9px 12px; border-radius: 9px;
-    background: rgba(15, 23, 42, 0.7); border: 1px dashed var(--border);
-    font-size: 12.5px; color: var(--muted);
+    margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+    background: rgba(7, 9, 15, 0.55); border: 1px dashed var(--border);
+    font-size: 12px; color: var(--muted);
   }
   .note.warn { border-color: rgba(248, 113, 113, 0.55); color: #FCA5A5; }
-  .editing-banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 12px; margin-bottom: 10px; border-radius: 10px;
-    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
-    font-size: 12.5px; color: #FDE68A;
-  }
-
   .cast-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .char-drawer {
-    margin-top: 10px; padding: 12px; border-radius: 10px;
-    background: var(--bg); border: 1px solid var(--border);
+    margin-top: 10px; padding: 12px; border-radius: 11px;
+    background: rgba(7, 9, 15, 0.72); border: 1px solid var(--border);
   }
+
   .queue-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .job {
-    padding: 10px 12px; border-radius: 10px; background: var(--bg);
-    border: 1px solid var(--border); font-size: 12.5px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 11px;
+    background: rgba(7, 9, 15, 0.65); border: 1px solid var(--border);
+    font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .job b { font-weight: 700; }
-  .job small { display: block; color: var(--muted); }
-  .job .st { text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+  .job b { font-weight: 700; color: #E2E8F0; }
+  .job small { display: block; color: var(--muted); margin-top: 2px; }
+  .st { text-transform: uppercase; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; }
   .st.done { color: var(--ok); }
   .st.failed { color: var(--bad); }
   .st.running { color: var(--amber); }
 
   .gal-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-  .gal-top select { max-width: 260px; }
+  .gal-top select { max-width: 240px; }
   .grid-gal {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
   }
   .img-card {
-    position: relative; border-radius: 12px; overflow: hidden;
+    position: relative; border-radius: 14px; overflow: hidden;
     background: var(--bg); border: 1px solid var(--border);
-    cursor: pointer; transition: transform .15s, border-color .15s;
+    cursor: pointer; transition: transform .18s, border-color .18s, box-shadow .18s;
   }
-  .img-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-  .img-card img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+  .img-card:hover {
+    transform: translateY(-3px); border-color: var(--border-hi);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  }
+  .img-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
   .img-card .cap {
-    padding: 8px 10px; font-size: 12px; color: var(--muted);
+    padding: 9px 11px; font-size: 12px; color: #CBD5E1; font-weight: 600;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .img-card .hover-acts {
@@ -209,87 +241,113 @@
     opacity: 0; transition: opacity .15s;
   }
   .img-card:hover .hover-acts { opacity: 1; }
-  .empty { color: var(--muted); font-size: 13.5px; padding: 28px 12px; text-align: center; }
+  .img-card .hover-acts .btn { background: rgba(7, 9, 15, 0.85); backdrop-filter: blur(8px); }
+  .empty { color: var(--muted); font-size: 13px; padding: 30px 14px; text-align: center; }
 
-  /* Circle-to-Edit Modal */
+  /* Smart Annotation Studio Modal */
   dialog {
-    margin: auto; max-width: 1220px; width: calc(100vw - 28px); max-height: calc(100vh - 28px);
-    background: var(--panel); color: var(--text);
-    border: 1px solid var(--border-strong); border-radius: 16px;
-    padding: 18px; box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78);
+    margin: auto; max-width: 1280px; width: calc(100vw - 28px); max-height: calc(100vh - 28px);
+    background: rgba(11, 15, 25, 0.96); color: var(--text);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px;
+    padding: 18px; box-shadow: 0 32px 96px rgba(0, 0, 0, 0.82);
     overflow: auto;
   }
-  dialog::backdrop { background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px); }
+  dialog::backdrop { background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(6px); }
   .dlg-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
   }
-  .dlg-head h3 { font-size: 17px; display: flex; align-items: center; gap: 10px; }
-  .dlg-head h3 span.badge {
-    font-size: 11px; padding: 3px 9px; border-radius: 999px;
-    background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-strong);
-    font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  .dlg-head h3 { font-size: 16.5px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .badge-ai {
+    font-size: 10.5px; padding: 3px 10px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.18), rgba(167,139,250,0.18));
+    color: #E0F2FE; border: 1px solid rgba(167, 139, 250, 0.42);
+    font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
   }
-  .dlg-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
-  @media (max-width: 920px) { .dlg-grid { grid-template-columns: 1fr; } }
+  .dlg-grid { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(330px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .dlg-grid { grid-template-columns: 1fr; } }
 
+  /* Sleek Unified Toolbar */
   .toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    margin-bottom: 10px; padding: 8px 10px; border-radius: 11px;
-    background: var(--bg); border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-bottom: 10px; padding: 9px 11px; border-radius: 12px;
+    background: rgba(7, 9, 15, 0.82); border: 1px solid var(--border);
   }
-  .swatches { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+  .tool-group { display: inline-flex; align-items: center; gap: 8px; }
+  .tool-select {
+    width: auto; min-width: 240px; padding: 7px 11px; font-size: 13px; font-weight: 600;
+    border-radius: 9px; border: 1px solid var(--border-hi);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 75, 0.65));
+    cursor: pointer;
+  }
+  .swatches { display: inline-flex; align-items: center; gap: 5px; }
   .swatch {
-    width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+    width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent;
     cursor: pointer; transition: transform .12s, border-color .12s;
   }
-  .swatch.on { border-color: #FFFFFF; transform: scale(1.16); box-shadow: 0 0 10px rgba(255,255,255,0.35); }
+  .swatch.on { border-color: #FFFFFF; transform: scale(1.18); box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+
+  .magic-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding: 9px 12px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(167,139,250,0.09), rgba(56,189,248,0.09));
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    font-size: 12.5px; color: #E2E8F0;
+  }
+  .key-inline {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;
+    padding-top: 6px; border-top: 1px solid var(--border);
+  }
+  .key-inline input { flex: 1; min-width: 210px; padding: 7px 10px; font-size: 12.5px; }
 
   .canvas-stage {
-    position: relative; width: 100%; background: #07090D; border-radius: 12px;
+    position: relative; width: 100%; background: #05070B; border-radius: 14px;
     border: 1px solid var(--border); overflow: hidden;
-    display: flex; align-items: center; justify-content: center; min-height: 300px;
+    display: flex; align-items: center; justify-content: center; min-height: 320px;
   }
-  #annoCanvas {
-    display: block; max-width: 100%; max-height: 66vh;
-    cursor: crosshair; touch-action: none;
+  #annoCanvas { display: block; max-width: 100%; max-height: 64vh; cursor: crosshair; touch-action: none; }
+  .hover-tag {
+    position: absolute; pointer-events: none; z-index: 5;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(7, 9, 15, 0.88); border: 1px solid var(--cyan);
+    font-size: 11.5px; font-weight: 700; color: #E0F2FE;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
   }
-  .zone-list {
-    display: flex; flex-direction: column; gap: 8px;
-    max-height: 290px; overflow-y: auto; padding-right: 2px;
-  }
+
+  .zone-list { display: flex; flex-direction: column; gap: 8px; max-height: 270px; overflow-y: auto; padding-right: 2px; }
   .zone-item {
-    border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 11px; background: rgba(7, 9, 15, 0.72); border: 1px solid var(--border);
     padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
   }
-  .zone-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12px; font-weight: 700;
-  }
-  .zone-tag {
-    display: inline-flex; align-items: center; gap: 7px;
-  }
+  .zone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; }
+  .zone-tag { display: inline-flex; align-items: center; gap: 7px; }
   .zone-num {
     width: 20px; height: 20px; border-radius: 50%; display: inline-flex;
-    align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #0B0E14;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #07090F;
   }
   .zone-pos { font-size: 11px; color: var(--muted); font-weight: 500; font-family: var(--mono); }
-  .zone-item input[type="text"] {
-    padding: 7px 10px; font-size: 13px; border-radius: 8px;
+  .zone-item input[type="text"] { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+  .det-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .det-chip {
+    padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: rgba(167, 139, 250, 0.14); border: 1px solid rgba(167, 139, 250, 0.35);
+    color: #E9D5FF; cursor: pointer;
   }
+  .det-chip:hover { border-color: var(--cyan); color: #fff; }
   .prompt-preview {
-    margin-top: 8px; padding: 9px 11px; border-radius: 9px;
-    background: #070A10; border: 1px solid var(--border);
-    font-family: var(--mono); font-size: 11.5px; color: #CBD5E1;
-    max-height: 110px; overflow-y: auto; white-space: pre-wrap;
+    margin-top: 6px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(5, 7, 11, 0.9); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11.2px; color: #CBD5E1;
+    max-height: 112px; overflow-y: auto; white-space: pre-wrap;
   }
-  .dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
   #toast {
     position: fixed; right: 20px; bottom: 20px; z-index: 60;
-    padding: 11px 16px; border-radius: 10px;
-    background: #1E293B; border: 1px solid var(--border-strong);
-    font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    padding: 11px 16px; border-radius: 11px;
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-hi);
+    font-size: 13px; font-weight: 600; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s;
   }
   #toast.show { opacity: 1; transform: translateY(0); }
@@ -299,6 +357,7 @@
 <body>
 <header>
   <div class="brand">
+    <span class="logo-mark">✦</span>
     <h1>IMAGES <span>STUDIO</span></h1>
     <a class="navlink" href="/">← Film Studio</a>
   </div>
@@ -309,7 +368,6 @@
 </header>
 
 <main>
-  <!-- COMPOSER -->
   <section style="display:flex;flex-direction:column;gap:16px">
     <div class="panel">
       <h2>Create Images <small>0 credits · Google Flow</small></h2>
@@ -319,37 +377,20 @@
         <button type="button" data-mode="batch">Bulk Batch (up to 50)</button>
       </div>
 
-      <div id="editBanner" class="editing-banner" hidden>
-        <span id="editBannerText">Editing image via reference</span>
-        <button type="button" class="btn small" id="clearEdit">Clear</button>
-      </div>
-
       <label class="lbl" for="prompt">
         <span id="promptLabel">Prompt</span>
         <span id="promptCount" style="color:var(--cyan);font-family:var(--mono)"></span>
       </label>
-      <textarea id="prompt" placeholder="Describe your image clearly: subject, pose, environment, lighting, lens, style…"></textarea>
+      <textarea id="prompt" placeholder="Describe your image clearly: subject, lighting, mood, camera lens, style…"></textarea>
 
       <div class="grid2">
-        <div>
-          <label class="lbl" for="model">Model</label>
-          <select id="model"></select>
-        </div>
-        <div>
-          <label class="lbl" for="aspect">Format</label>
-          <select id="aspect"></select>
-        </div>
+        <div><label class="lbl" for="model">Model</label><select id="model"></select></div>
+        <div><label class="lbl" for="aspect">Format</label><select id="aspect"></select></div>
       </div>
 
-      <div class="grid2" id="singleOpts">
-        <div>
-          <label class="lbl">Count</label>
-          <div class="seg" id="variantsSeg"></div>
-        </div>
-        <div>
-          <label class="lbl">Quality (free)</label>
-          <div class="seg" id="qualitySeg"></div>
-        </div>
+      <div class="grid2">
+        <div><label class="lbl">Count</label><div class="seg" id="variantsSeg"></div></div>
+        <div><label class="lbl">Quality (free)</label><div class="seg" id="qualitySeg"></div></div>
       </div>
 
       <label class="lbl">
@@ -362,37 +403,35 @@
           ↑ Upload reference
           <input type="file" id="refUpload" accept="image/*" hidden />
         </label>
-        <button type="button" class="btn small" id="loadCharsBtn">↻ Load characters</button>
+        <button type="button" class="btn small" id="loadCharsBtn">↻ Characters</button>
       </div>
       <div class="cast-bar" id="castBar"></div>
 
       <div class="char-drawer" id="newCharBox" hidden>
-        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--cyan)">Create reusable Flow character (0 credits)</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--cyan)">Create reusable Flow character (0 credits)</div>
         <div class="grid2">
           <input type="text" id="chName" placeholder="Name (e.g. Atlas)" />
           <input type="text" id="chMood" placeholder="Personality (optional)" />
         </div>
-        <textarea id="chDesc" style="min-height:66px;margin-top:8px" placeholder="Full look description: face, hair, clothes, style…"></textarea>
+        <textarea id="chDesc" style="min-height:62px;margin-top:8px" placeholder="Full look description: face, hair, clothes, style…"></textarea>
         <div style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" class="btn small" id="chCreateBtn">Create character</button>
+          <button type="button" class="btn small" id="chCreateBtn">Create</button>
           <button type="button" class="btn small" id="chCancelBtn">Cancel</button>
         </div>
       </div>
 
       <label class="lbl" for="project">Save to folder</label>
       <input type="text" id="project" placeholder="Images" />
-
       <div class="note" id="compatNote"></div>
-      <button type="button" class="btn primary" id="goBtn">Generate Image (0 credits)</button>
+      <button type="button" class="btn primary" id="goBtn">Generate 2 Images (0 credits)</button>
     </div>
 
     <div class="panel">
-      <h2>Queue <small id="qSummary">idle</small></h2>
-      <div class="queue-list" id="queueList"><div class="empty" style="padding:12px">No active jobs.</div></div>
+      <h2>Image Queue <small id="qSummary">idle</small></h2>
+      <div class="queue-list" id="queueList"><div class="empty" style="padding:12px">No active image jobs.</div></div>
     </div>
   </section>
 
-  <!-- GALLERY -->
   <section class="panel">
     <h2>Gallery <small id="galCount">0 images</small></h2>
     <div class="gal-top">
@@ -400,18 +439,18 @@
       <button type="button" class="btn small" id="galRefresh">↻ Refresh</button>
       <button type="button" class="btn small danger" id="galTrash">Move folder to Recycle Bin</button>
     </div>
-    <div class="grid-gal" id="galGrid"><div class="empty">Generated images will appear here. Click any image to draw color-coded circles & edit multiple objects in one shot!</div></div>
+    <div class="grid-gal" id="galGrid"><div class="empty">Generated images appear here. Click any image to open <b>Smart Circle-to-Edit</b> with Magic Hover detection.</div></div>
   </section>
 </main>
 
-<!-- CIRCLE-TO-EDIT MULTI-ZONE ANNOTATION MODAL -->
+<!-- SMART ANNOTATION STUDIO MODAL -->
 <dialog id="imgDlg">
   <div class="dlg-head">
     <h3>
       <span id="dlgTitle">Edit image</span>
-      <span class="badge">Circle-to-Edit</span>
+      <span class="badge-ai">Circle-to-Edit · Smart Hover</span>
     </h3>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <a class="btn small" id="dlgDownload" download>↓ Download</a>
       <button type="button" class="btn small" id="dlgUseRef">+ Use as Ref</button>
       <button type="button" class="btn small danger" id="dlgDelete">Trash</button>
@@ -421,40 +460,69 @@
 
   <div class="dlg-grid">
     <div>
+      <!-- UNIFIED GROUPED TOOL DROPDOWN -->
       <div class="toolbar">
-        <button type="button" class="btn small active-tool" data-tool="circle">◯ Circle</button>
-        <button type="button" class="btn small" data-tool="pen">✎ Freehand Pen</button>
-        <button type="button" class="btn small" data-tool="box">▭ Box</button>
+        <div class="tool-group">
+          <select id="toolSelect" class="tool-select" aria-label="Selection tool">
+            <optgroup label="Manual Draw">
+              <option value="circle">◯ Circle</option>
+              <option value="box">▭ Box</option>
+              <option value="pen">✎ Freehand Pen</option>
+            </optgroup>
+            <optgroup label="Magic · Auto-Detect">
+              <option value="wand">✨ Magic Wand (Instant · 0 MB)</option>
+              <option value="coco">🎯 Auto-Detect Objects (Local AI)</option>
+              <option value="gemini">🧠 Gemini Vision Scan (Semantic)</option>
+            </optgroup>
+          </select>
+          <button type="button" class="btn small magic" id="runDetectBtn" hidden>Scan image</button>
+        </div>
         <div class="swatches" id="swatches"></div>
         <div style="margin-left:auto;display:flex;gap:6px">
           <button type="button" class="btn small" id="undoZone">↶ Undo</button>
           <button type="button" class="btn small danger" id="clearZones">Clear</button>
         </div>
       </div>
-      <div class="canvas-stage">
-        <canvas id="annoCanvas"></canvas>
+
+      <div class="magic-bar" id="magicBar" hidden>
+        <span id="magicStatus">Move your mouse over the image to highlight objects automatically, then click to add a color-coded zone.</span>
+        <label id="tolWrap" style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)" hidden>
+          Sensitivity <input type="range" id="wandTol" min="14" max="85" value="34" style="width:90px" />
+        </label>
+        <div class="key-inline" id="geminiKeyBox" hidden>
+          <input type="password" id="geminiKeyInput" placeholder="Paste Google AI Studio key (stored locally, never logged)" />
+          <button type="button" class="btn small magic" id="saveKeyBtn">Save key & Scan</button>
+        </div>
       </div>
-      <p id="dlgPath" style="font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:8px;font-family:var(--mono)"></p>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="annoCanvas"></canvas>
+        <div class="hover-tag" id="hoverTag" hidden></div>
+      </div>
+      <p id="dlgPath" style="font-size:11px;color:var(--muted);word-break:break-all;margin-top:8px;font-family:var(--mono)"></p>
     </div>
 
     <div>
+      <div id="detChipsWrap" hidden>
+        <label class="lbl" style="margin-top:0">Detected objects — click to mark</label>
+        <div class="det-chips" id="detChips"></div>
+      </div>
+
       <label class="lbl" style="margin-top:0">
         <span>Marked Zones (color-detected)</span>
         <span id="zoneCount" style="color:var(--cyan);font-family:var(--mono)">0 zones</span>
       </label>
       <div class="zone-list" id="zoneList">
-        <div class="note" style="margin-top:0">Draw a circle, box, or pen loop around any object on the image (e.g. table, lamp, sky). Each color gets its own note automatically so you can edit multiple objects in <b>one single generation</b>.</div>
+        <div class="note" style="margin-top:0">Pick a manual tool (<b>Circle / Box / Pen</b>) or a <b>Magic · Auto-Detect</b> mode from the dropdown. Hover &amp; click any object — each zone gets its own color &amp; note so all edits run in <b>one shot (0 credits)</b>.</div>
       </div>
 
-      <label class="lbl" for="globalEdit">Extra / global edit note (optional)</label>
+      <label class="lbl" for="globalEdit">Extra / global note (optional)</label>
       <input type="text" id="globalEdit" placeholder="e.g. keep warm golden hour lighting everywhere" />
 
-      <label class="lbl">Generated Nano Banana 3 Prompt Preview</label>
-      <div class="prompt-preview" id="promptPreview">Draw zones or write an edit note to build the prompt automatically.</div>
+      <label class="lbl">Generated Nano Banana 3 Prompt</label>
+      <div class="prompt-preview" id="promptPreview">Draw or auto-detect a zone to build the prompt automatically.</div>
 
-      <p class="note">Sends <b>2 references</b> in one shot: Ref #1 = clean original image, Ref #2 = color-coded guide. Nano Banana 3 applies all edits and removes all drawn circles/numbers (<b>0 credits</b>).</p>
-
-      <button type="button" class="btn primary" id="dlgApplyEdit">Apply All Edits (0 credits)</button>
+      <button type="button" class="btn primary" id="dlgApplyEdit" disabled>Apply Edit (0 credits)</button>
     </div>
   </div>
 </dialog>
@@ -481,43 +549,45 @@ const SHAPES = [
   ["4:1", "Panoramic"], ["1:4", "Tall banner"], ["8:1", "Wide banner"], ["1:8", "Skyscraper"],
 ];
 const CLASSIC = new Set(["16:9", "9:16", "4:3", "3:4", "1:1"]);
-
-// Vivid, visually distinct colors that Nano Banana 3 reads reliably without confusion.
 const ZONE_COLORS = [
-  { name: "BLUE", hex: "#38BDF8" },
-  { name: "ORANGE", hex: "#F97316" },
-  { name: "GREEN", hex: "#22C55E" },
-  { name: "MAGENTA", hex: "#EC4899" },
-  { name: "YELLOW", hex: "#FACC15" },
-  { name: "RED", hex: "#EF4444" },
-  { name: "PURPLE", hex: "#A855F7" },
-  { name: "CYAN", hex: "#2DD4BF" },
+  { name: "BLUE", hex: "#38BDF8" }, { name: "ORANGE", hex: "#F97316" },
+  { name: "GREEN", hex: "#22C55E" }, { name: "MAGENTA", hex: "#EC4899" },
+  { name: "YELLOW", hex: "#FACC15" }, { name: "RED", hex: "#EF4444" },
+  { name: "PURPLE", hex: "#A855F7" }, { name: "CYAN", hex: "#2DD4BF" },
 ];
 
 const state = Object.assign({
-  mode: "single",
-  prompt: "",
-  model: "",
-  aspect: "16:9",
-  variants: 2,
-  quality: "original",
-  project: "Images",
-  refs: [],
-  editingLabel: "",
+  mode: "single", prompt: "", model: "", aspect: "16:9", variants: 2, quality: "original", project: "Images", refs: [],
 }, JSON.parse(localStorage.getItem("flow-images-studio-v1") || "{}"));
 state.refs = Array.isArray(state.refs) ? state.refs.slice(0, 3) : [];
 const save = () => localStorage.setItem("flow-images-studio-v1", JSON.stringify(state));
 
-let CAST = [], GAL = [], JOBS = [], activeImg = null, pollTimer = null;
+function getImgFolders() {
+  try {
+    const arr = JSON.parse(localStorage.getItem("flow-images-studio-folders") || "[]");
+    return new Set(["Images", "QuickImages", ...(Array.isArray(arr) ? arr : [])]);
+  } catch { return new Set(["Images", "QuickImages"]); }
+}
+function rememberImgFolder(folder) {
+  const clean = String(folder || "").trim().replace(/[^\w.-]+/g, "_");
+  if (!clean) return;
+  const set = getImgFolders(); set.add(clean);
+  localStorage.setItem("flow-images-studio-folders", JSON.stringify([...set]));
+}
+const isImgFolderName = (name) => {
+  const n = String(name || "").split(/[\\/]/).pop();
+  return Boolean(n) && (getImgFolders().has(n) || /^(Images|QuickImages)(-|_|$)/i.test(n));
+};
 
-// Annotation canvas state
-let tool = "circle";
-let colorIdx = 0;
-let autoAdvanceColor = true;
-let zones = []; // { id, colorName, colorHex, kind, points/bounds, pos, note }
-let drawing = false;
-let draft = null;
-let loadedImg = null;
+let CAST = [], GAL = [], JOBS = [], activeImg = null, pollTimer = null;
+let tool = "circle", colorIdx = 0, autoAdvanceColor = true;
+let zones = [], drawing = false, draft = null, loadedImg = null;
+let detectedBoxes = []; // { label, score?, x1, y1, x2, y2, source }
+let hoveredBox = null;
+let wandWork = null; // { w, h, data }
+let wandHover = null; // { x1, y1, x2, y2, rects: [x,y] }
+let cocoModelPromise = null;
+
 const canvas = $("#annoCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -541,35 +611,22 @@ async function api(method, body = {}) {
 }
 
 function batchPrompts() {
-  return state.prompt
-    .split(/\n\s*\n+/)
-    .map((s) => s.replace(/^\d+[.)]\s*/, "").trim())
-    .filter(Boolean)
-    .slice(0, 50);
+  return state.prompt.split(/\n\s*\n+/).map((s) => s.replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean).slice(0, 50);
 }
-
 function compatOk() {
-  if (state.mode === "batch") return true;
-  if (state.model && !/nano banana\s*(3|2\.1)/i.test(state.model) && !CLASSIC.has(state.aspect)) return false;
-  return true;
+  return state.mode === "batch" || !state.model || /nano banana\s*(3|2\.1)/i.test(state.model) || CLASSIC.has(state.aspect);
 }
 
 function renderComposer() {
   $("#model").innerHTML = IMAGE_MODELS.map(([v, l]) => `<option value="${esc(v)}" ${v === state.model ? "selected" : ""}>${esc(l)}</option>`).join("");
   $("#aspect").innerHTML = SHAPES.map(([v, l]) => `<option value="${v}" ${v === state.aspect ? "selected" : ""}>${v} ${l}</option>`).join("");
   $("#model").disabled = state.mode === "batch";
-  $("#variantsSeg").innerHTML = [1, 2, 3, 4].map((n) => `<button type="button" data-v="${n}" class="${state.variants === n ? "on" : ""}">${n}</button>`).join("");
+  $("#variantsSeg").innerHTML = [1, 2, 3, 4].map((n) => `<button type="button" data-v="${n}" class="${state.variants === n ? "on" : ""}" ${state.mode === "batch" ? "disabled" : ""}>${n}</button>`).join("");
+  $("#variantsSeg").style.opacity = state.mode === "batch" ? "0.4" : "1";
   $("#qualitySeg").innerHTML = [["original", "1K"], ["upscaled", "2K"]].map(([v, l]) => `<button type="button" data-q="${v}" class="${state.quality === v ? "on" : ""}">${l}</button>`).join("");
-  $("#singleOpts").style.display = "grid";
-  $("#variantsSeg").querySelectorAll("button").forEach((b) => (b.disabled = state.mode === "batch"));
-  $("#variantsSeg").style.opacity = state.mode === "batch" ? "0.45" : "1";
-
   document.querySelectorAll("#modeSwitch button").forEach((b) => b.classList.toggle("on", b.dataset.mode === state.mode));
   if ($("#prompt").value !== state.prompt) $("#prompt").value = state.prompt;
   if ($("#project").value !== state.project) $("#project").value = state.project;
-
-  $("#editBanner").hidden = !state.editingLabel;
-  $("#editBannerText").textContent = `Editing from: ${state.editingLabel}`;
 
   if (state.mode === "batch") {
     const n = batchPrompts().length;
@@ -578,39 +635,31 @@ function renderComposer() {
     $("#goBtn").textContent = n ? `Generate ${n} Batch Images (0 credits)` : "Add prompts to generate";
     $("#goBtn").disabled = n === 0;
     $("#compatNote").className = "note";
-    $("#compatNote").textContent = "Bulk Batch uses Flow's parallel Agent mode (0 credits) — renders up to 50 images in parallel and downloads them as one ZIP.";
+    $("#compatNote").textContent = "Parallel Flow Agent mode (0 credits) — renders up to 50 images in parallel and downloads them as one ZIP.";
   } else {
     $("#promptLabel").textContent = "Prompt";
     $("#promptCount").textContent = "";
     const ok = compatOk();
     $("#compatNote").className = ok ? "note" : "note warn";
     $("#compatNote").textContent = !ok
-      ? `${state.aspect} requires Nano Banana 3 (default) or Nano Banana 2.1 — change model or choose a classic ratio (16:9, 9:16, 4:3, 3:4, 1:1).`
+      ? `${state.aspect} requires Nano Banana 3 (default) or Nano Banana 2.1.`
       : state.quality === "upscaled"
-        ? "2K Upscaled downloads Flow's free 2K upscale (slower; depends on your Google AI plan)."
-        : "1K Original downloads immediately at Flow's standard image resolution (0 credits).";
+        ? "2K Upscaled fetches Flow's free 2K upscale (slower; plan-dependent)."
+        : "1K Original downloads immediately at standard resolution (0 credits).";
     $("#goBtn").textContent = `Generate ${state.variants} Image${state.variants > 1 ? "s" : ""} (0 credits)`;
     $("#goBtn").disabled = !state.prompt.trim() || !ok;
   }
 
   $("#refsRow").innerHTML = state.refs.map((r, i) => `
-    <div class="ref-chip">
-      ${r.path ? `<img src="${mediaUrl(r.path)}" alt="" />` : ""}
-      <span title="${esc(r.label)}">${r.asset ? "★ " : ""}${esc(r.label)}</span>
-      <button type="button" data-rmref="${i}" aria-label="Remove">×</button>
-    </div>
-  `).join("") || `<span style="font-size:12.5px;color:var(--muted)">No references attached yet.</span>`;
-
-  $("#castBar").innerHTML = CAST.map((c) => `
-    <button type="button" class="btn chip" data-addchar="${esc(c.name)}">+ ${esc(c.name)}</button>
-  `).join("");
+    <div class="ref-chip">${r.path ? `<img src="${mediaUrl(r.path)}" alt="" />` : ""}<span title="${esc(r.label)}">${r.asset ? "★ " : ""}${esc(r.label)}</span><button type="button" data-rmref="${i}">×</button></div>
+  `).join("") || `<span style="font-size:12px;color:var(--muted)">No references attached.</span>`;
+  $("#castBar").innerHTML = CAST.map((c) => `<button type="button" class="btn chip" data-addchar="${esc(c.name)}">+ ${esc(c.name)}</button>`).join("");
 }
 
 function addRef(ref) {
-  if (state.refs.length >= 3) { toast("Flow accepts at most 3 references per generation.", true); return; }
+  if (state.refs.length >= 3) { toast("Max 3 references per generation.", true); return; }
   if (state.refs.some((r) => (ref.asset && r.asset === ref.asset) || (ref.path && r.path === ref.path))) return;
-  state.refs.push(ref);
-  save(); renderComposer();
+  state.refs.push(ref); save(); renderComposer();
 }
 
 async function loadCharacters() {
@@ -623,29 +672,10 @@ async function loadCharacters() {
   } catch (err) { toast(err.message, true); }
 }
 
-function getImgFolders() {
-  try {
-    const arr = JSON.parse(localStorage.getItem("flow-images-studio-folders") || "[]");
-    return new Set(["Images", "QuickImages", ...(Array.isArray(arr) ? arr : [])]);
-  } catch { return new Set(["Images", "QuickImages"]); }
-}
-function rememberImgFolder(folder) {
-  const clean = String(folder || "").trim().replace(/[^\w.-]+/g, "_");
-  if (!clean) return;
-  const set = getImgFolders();
-  set.add(clean);
-  localStorage.setItem("flow-images-studio-folders", JSON.stringify([...set]));
-}
-const isImgFolderName = (name) => {
-  const n = String(name || "").split(/[\\/]/).pop();
-  return Boolean(n) && (getImgFolders().has(n) || /^(Images|QuickImages)(-|_|$)/i.test(n));
-};
-
 async function loadGallery(prefer) {
   if (!LIVE) return;
   try {
-    const all = (await api("outputs")).projects || [];
-    GAL = all.filter((p) => isImgFolderName(p.name));
+    GAL = ((await api("outputs")).projects || []).filter((p) => isImgFolderName(p.name));
   } catch { return; }
   const sel = $("#galProject");
   const want = prefer || sel.value || state.project.replace(/[^\w.-]+/g, "_");
@@ -675,19 +705,79 @@ function renderGallery() {
   `).join("");
 }
 
-/* ---------- Circle-to-Edit Engine ---------- */
+/* ---------- Smart Annotation + Magic Hover Engine ---------- */
 function renderSwatches() {
-  $("#swatches").innerHTML = ZONE_COLORS.map((c, i) => `
-    <button type="button" class="swatch ${i === colorIdx ? "on" : ""}" data-cidx="${i}" style="background:${c.hex}" title="${c.name}"></button>
-  `).join("");
+  $("#swatches").innerHTML = ZONE_COLORS.map((c, i) => `<button type="button" class="swatch ${i === colorIdx ? "on" : ""}" data-cidx="${i}" style="background:${c.hex}" title="${c.name}"></button>`).join("");
 }
 
 function positionLabel(minX, minY, maxX, maxY, w, h) {
-  const cx = (minX + maxX) / 2 / w;
-  const cy = (minY + maxY) / 2 / h;
+  const cx = (minX + maxX) / 2 / w, cy = (minY + maxY) / 2 / h;
   const vy = cy < 0.34 ? "top" : cy > 0.66 ? "bottom" : "middle";
   const hx = cx < 0.34 ? "left" : cx > 0.66 ? "right" : "center";
   return vy === "middle" && hx === "center" ? "center" : `${vy}-${hx}`;
+}
+
+function boundsOf(item) {
+  if (item.kind === "pen") {
+    const xs = item.points.map((p) => p.x), ys = item.points.map((p) => p.y);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  return [Math.min(item.x1, item.x2), Math.min(item.y1, item.y2), Math.max(item.x1, item.x2), Math.max(item.y1, item.y2)];
+}
+
+function buildWandBuffer() {
+  if (!loadedImg) { wandWork = null; return; }
+  const maxW = 220;
+  const scale = Math.min(1, maxW / canvas.width);
+  const w = Math.max(40, Math.round(canvas.width * scale));
+  const h = Math.max(40, Math.round(canvas.height * scale));
+  const off = document.createElement("canvas");
+  off.width = w; off.height = h;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  octx.drawImage(loadedImg, 0, 0, w, h);
+  wandWork = { w, h, data: octx.getImageData(0, 0, w, h).data };
+}
+
+function computeWandRegion(canvasX, canvasY) {
+  if (!wandWork) return null;
+  const { w, h, data } = wandWork;
+  const sx = Math.max(0, Math.min(w - 1, Math.floor((canvasX / canvas.width) * w)));
+  const sy = Math.max(0, Math.min(h - 1, Math.floor((canvasY / canvas.height) * h)));
+  const seed = (sy * w + sx) * 4;
+  const sr = data[seed], sg = data[seed + 1], sb = data[seed + 2];
+  const tol = Number($("#wandTol").value || 34);
+  const tolSq = tol * tol * 3;
+  const seen = new Uint8Array(w * h);
+  const qx = [sx], qy = [sy];
+  seen[sy * w + sx] = 1;
+  let minX = sx, minY = sy, maxX = sx, maxY = sy, count = 0;
+  const cells = [];
+  const cap = w * h * 0.45;
+  while (qx.length && count < cap) {
+    const x = qx.pop(), y = qy.pop();
+    count++;
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+    cells.push([x, y]);
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (const [dx, dy] of dirs) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+      const idx = ny * w + nx;
+      if (seen[idx]) continue;
+      const o = idx * 4;
+      const dr = data[o] - sr, dg = data[o + 1] - sg, db = data[o + 2] - sb;
+      if (dr * dr + dg * dg + db * db <= tolSq) {
+        seen[idx] = 1; qx.push(nx); qy.push(ny);
+      }
+    }
+  }
+  if (count < 18) return null;
+  const fx = canvas.width / w, fy = canvas.height / h;
+  return {
+    x1: minX * fx, y1: minY * fy, x2: (maxX + 1) * fx, y2: (maxY + 1) * fy,
+    cells, fx, fy, pixels: count,
+  };
 }
 
 function drawShapeOnCtx(targetCtx, item, strokeWidth, badgeScale = 1) {
@@ -696,90 +786,94 @@ function drawShapeOnCtx(targetCtx, item, strokeWidth, badgeScale = 1) {
   targetCtx.lineWidth = strokeWidth;
   targetCtx.lineCap = "round";
   targetCtx.lineJoin = "round";
-  targetCtx.shadowColor = "rgba(0,0,0,0.7)";
+  targetCtx.shadowColor = "rgba(0,0,0,0.72)";
   targetCtx.shadowBlur = strokeWidth * 1.4;
-
   let bx = 0, by = 0;
   if (item.kind === "circle") {
-    const cx = (item.x1 + item.x2) / 2;
-    const cy = (item.y1 + item.y2) / 2;
-    const rx = Math.max(8, Math.abs(item.x2 - item.x1) / 2);
-    const ry = Math.max(8, Math.abs(item.y2 - item.y1) / 2);
-    targetCtx.beginPath();
-    targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    targetCtx.stroke();
-    bx = cx - rx * 0.72;
-    by = cy - ry * 0.72;
+    const cx = (item.x1 + item.x2) / 2, cy = (item.y1 + item.y2) / 2;
+    const rx = Math.max(8, Math.abs(item.x2 - item.x1) / 2), ry = Math.max(8, Math.abs(item.y2 - item.y1) / 2);
+    targetCtx.beginPath(); targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); targetCtx.stroke();
+    bx = cx - rx * 0.72; by = cy - ry * 0.72;
   } else if (item.kind === "box") {
-    const x = Math.min(item.x1, item.x2);
-    const y = Math.min(item.y1, item.y2);
-    const w = Math.abs(item.x2 - item.x1);
-    const h = Math.abs(item.y2 - item.y1);
-    targetCtx.strokeRect(x, y, w, h);
-    bx = x;
-    by = y;
+    const x = Math.min(item.x1, item.x2), y = Math.min(item.y1, item.y2);
+    targetCtx.strokeRect(x, y, Math.abs(item.x2 - item.x1), Math.abs(item.y2 - item.y1));
+    bx = x; by = y;
   } else if (item.kind === "pen" && item.points?.length > 1) {
-    targetCtx.beginPath();
-    targetCtx.moveTo(item.points[0].x, item.points[0].y);
+    targetCtx.beginPath(); targetCtx.moveTo(item.points[0].x, item.points[0].y);
     for (let i = 1; i < item.points.length; i++) targetCtx.lineTo(item.points[i].x, item.points[i].y);
     targetCtx.stroke();
-    bx = item.points[0].x;
-    by = item.points[0].y;
+    bx = item.points[0].x; by = item.points[0].y;
   }
-
   if (item.id !== undefined) {
     const r = Math.max(12, 13 * badgeScale);
+    const pad = r + Math.max(4, strokeWidth);
+    bx = Math.max(pad, Math.min(targetCtx.canvas.width - pad, bx));
+    by = Math.max(pad, Math.min(targetCtx.canvas.height - pad, by));
     targetCtx.shadowBlur = 4;
     targetCtx.fillStyle = item.colorHex;
-    targetCtx.beginPath();
-    targetCtx.arc(bx, by, r, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.strokeStyle = "#0B0E14";
-    targetCtx.lineWidth = Math.max(2, strokeWidth * 0.45);
-    targetCtx.stroke();
-    targetCtx.fillStyle = "#0B0E14";
+    targetCtx.beginPath(); targetCtx.arc(bx, by, r, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.strokeStyle = "#07090F"; targetCtx.lineWidth = Math.max(2, strokeWidth * 0.45); targetCtx.stroke();
+    targetCtx.fillStyle = "#07090F";
     targetCtx.font = `800 ${Math.round(r * 1.2)}px Segoe UI, system-ui, sans-serif`;
-    targetCtx.textAlign = "center";
-    targetCtx.textBaseline = "middle";
+    targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
     targetCtx.fillText(String(item.id), bx, by + 0.5);
   }
   targetCtx.restore();
 }
 
-function redrawCanvas() {
+function redrawCanvas(forExport = false) {
   if (!loadedImg) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
   const sw = Math.max(4, Math.round(Math.max(canvas.width, canvas.height) * 0.0055));
   const bs = Math.max(1, Math.max(canvas.width, canvas.height) / 900);
-  for (const z of zones) drawShapeOnCtx(ctx, z, sw, bs);
-  if (draft) drawShapeOnCtx(ctx, draft, sw, bs);
-}
 
-function canvasPt(e) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-    y: ((e.clientY - rect.top) / rect.height) * canvas.height,
-  };
-}
-
-function boundsOf(item) {
-  if (item.kind === "pen") {
-    const xs = item.points.map((p) => p.x);
-    const ys = item.points.map((p) => p.y);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  if (!forExport) {
+    // Draw hover previews for Magic modes only on-screen (never baked into exported reference guide).
+    if (tool === "wand" && wandHover) {
+      ctx.save();
+      ctx.fillStyle = ZONE_COLORS[colorIdx].hex + "3D";
+      const cw = Math.ceil(wandHover.fx), ch = Math.ceil(wandHover.fy);
+      for (const [cx, cy] of wandHover.cells) ctx.fillRect(cx * wandHover.fx, cy * wandHover.fy, cw, ch);
+      ctx.strokeStyle = ZONE_COLORS[colorIdx].hex;
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = Math.max(3, sw * 0.7);
+      ctx.strokeRect(wandHover.x1, wandHover.y1, wandHover.x2 - wandHover.x1, wandHover.y2 - wandHover.y1);
+      ctx.restore();
+    }
+    if ((tool === "coco" || tool === "gemini") && detectedBoxes.length) {
+      for (const b of detectedBoxes) {
+        const isH = b === hoveredBox;
+        ctx.save();
+        ctx.strokeStyle = isH ? "#38BDF8" : "rgba(167, 139, 250, 0.55)";
+        ctx.lineWidth = isH ? Math.max(4, sw) : Math.max(2, sw * 0.45);
+        ctx.fillStyle = isH ? "rgba(56, 189, 248, 0.16)" : "rgba(167, 139, 250, 0.05)";
+        ctx.fillRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+        ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+        ctx.restore();
+      }
+    }
   }
-  return [Math.min(item.x1, item.x2), Math.min(item.y1, item.y2), Math.max(item.x1, item.x2), Math.max(item.y1, item.y2)];
+  for (const z of zones) drawShapeOnCtx(ctx, z, sw, bs);
+  if (draft && !forExport) drawShapeOnCtx(ctx, draft, sw, bs);
+}
+
+function addZoneFromBox(x1, y1, x2, y2, kind = "box", defaultNote = "") {
+  const c = ZONE_COLORS[colorIdx];
+  const id = zones.length ? Math.max(...zones.map((z) => z.id)) + 1 : 1;
+  const pos = positionLabel(x1, y1, x2, y2, canvas.width, canvas.height);
+  zones.push({ id, kind, x1, y1, x2, y2, colorName: c.name, colorHex: c.hex, pos, note: defaultNote });
+  if (autoAdvanceColor) colorIdx = (colorIdx + 1) % ZONE_COLORS.length;
+  renderSwatches();
+  redrawCanvas();
+  renderZones(id);
 }
 
 function buildCombinedPrompt() {
   const extra = $("#globalEdit").value.trim();
   const filled = zones.filter((z) => z.note.trim());
   if (!filled.length && !extra) return "";
-  if (!filled.length) {
-    return `Edit the attached image: keep the exact subject, lighting, and composition, and ${extra}.`;
-  }
+  if (!filled.length) return `Edit the attached image: keep the exact subject, lighting, and composition, and ${extra}.`;
   const lines = [
     "Edit the clean original image (Reference 1) using the color-coded annotated guide (Reference 2) as exact location markers.",
     "Apply ONLY the requested changes inside each marked colored zone and REMOVE all drawn circles, boxes, lines, colors, and numbers from the final image. Keep everything outside the marked zones unchanged (same lighting, perspective, camera, faces, and composition).",
@@ -791,114 +885,10 @@ function buildCombinedPrompt() {
   return lines.join("\n");
 }
 
-function renderZones(focusId = null) {
-  $("#zoneCount").textContent = `${zones.length} zone${zones.length === 1 ? "" : "s"}`;
-  if (!zones.length) {
-    $("#zoneList").innerHTML = `<div class="note" style="margin-top:0">Draw a circle, box, or pen loop around any object on the image (e.g. table, lamp, sky). Each color gets its own note automatically so you can edit multiple objects in <b>one single generation</b>.</div>`;
-  } else {
-    $("#zoneList").innerHTML = zones.map((z) => `
-      <div class="zone-item" style="border-color:${z.colorHex}55">
-        <div class="zone-head">
-          <span class="zone-tag">
-            <span class="zone-num" style="background:${z.colorHex}">${z.id}</span>
-            <span style="color:${z.colorHex}">${z.colorName}</span>
-            <span class="zone-pos">${z.pos}</span>
-          </span>
-          <button type="button" class="btn small danger" data-delzone="${z.id}" style="padding:2px 7px;font-size:11px">×</button>
-        </div>
-        <input type="text" data-znote="${z.id}" value="${esc(z.note)}" placeholder="What should change inside this ${z.colorName.toLowerCase()} mark?" />
-      </div>
-    `).join("");
-  }
-  const preview = buildCombinedPrompt();
-  $("#promptPreview").textContent = preview || "Draw zones or write an edit note to build the prompt automatically.";
-  $("#dlgApplyEdit").disabled = !preview;
-  $("#dlgApplyEdit").textContent = zones.length ? `Apply ${zones.filter((z) => z.note.trim()).length || zones.length} Zone Edit(s) in 1 Shot (0 cr)` : "Apply Edit (0 credits)";
-  if (focusId !== null) {
-    const inp = document.querySelector(`input[data-znote="${focusId}"]`);
-    if (inp) inp.focus();
-  }
-}
-
-function openImageModal(img) {
-  activeImg = img;
-  zones = [];
-  draft = null;
-  drawing = false;
-  colorIdx = 0;
-  $("#globalEdit").value = "";
-  $("#dlgTitle").textContent = img.name;
-  $("#dlgPath").textContent = img.path;
-  $("#dlgDownload").href = mediaUrl(img.path);
-  $("#dlgDownload").download = img.name;
-  renderSwatches();
-  renderZones();
-
-  const imageEl = new Image();
-  imageEl.crossOrigin = "anonymous";
-  imageEl.onload = () => {
-    loadedImg = imageEl;
-    canvas.width = imageEl.naturalWidth || 1024;
-    canvas.height = imageEl.naturalHeight || 1024;
-    redrawCanvas();
-  };
-  imageEl.onerror = () => toast("Could not load image into canvas.", true);
-  imageEl.src = mediaUrl(img.path);
-  $("#imgDlg").showModal();
-}
-
-canvas.addEventListener("pointerdown", (e) => {
-  if (!loadedImg) return;
-  canvas.setPointerCapture(e.pointerId);
-  drawing = true;
-  const p = canvasPt(e);
-  const c = ZONE_COLORS[colorIdx];
-  draft = tool === "pen"
-    ? { kind: "pen", colorName: c.name, colorHex: c.hex, points: [p] }
-    : { kind: tool, colorName: c.name, colorHex: c.hex, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
-  redrawCanvas();
-});
-canvas.addEventListener("pointermove", (e) => {
-  if (!drawing || !draft) return;
-  const p = canvasPt(e);
-  if (draft.kind === "pen") draft.points.push(p);
-  else { draft.x2 = p.x; draft.y2 = p.y; }
-  redrawCanvas();
-});
-canvas.addEventListener("pointerup", () => {
-  if (!drawing || !draft) return;
-  drawing = false;
-  const [minX, minY, maxX, maxY] = boundsOf(draft);
-  const tiny = Math.hypot(maxX - minX, maxY - minY) < Math.max(18, canvas.width * 0.015);
-  if (tiny) { draft = null; redrawCanvas(); return; }
-  const id = zones.length ? Math.max(...zones.map((z) => z.id)) + 1 : 1;
-  const pos = positionLabel(minX, minY, maxX, maxY, canvas.width, canvas.height);
-  zones.push({ ...draft, id, pos, note: "" });
-  draft = null;
-  if (autoAdvanceColor) colorIdx = (colorIdx + 1) % ZONE_COLORS.length;
-  renderSwatches();
-  redrawCanvas();
-  renderZones(id);
-});
-
-$("#swatches").onclick = (e) => {
-  const b = e.target.closest("button[data-cidx]"); if (!b) return;
-  colorIdx = +b.dataset.cidx;
-  autoAdvanceColor = false;
-  renderSwatches();
-};
-document.querySelectorAll("[data-tool]").forEach((b) => {
-  b.onclick = () => {
-    tool = b.dataset.tool;
-    document.querySelectorAll("[data-tool]").forEach((x) => x.classList.toggle("active-tool", x === b));
-  };
-});
-$("#undoZone").onclick = () => { zones.pop(); redrawCanvas(); renderZones(); };
-$("#clearZones").onclick = () => { zones = []; colorIdx = 0; autoAdvanceColor = true; renderSwatches(); redrawCanvas(); renderZones(); };
 function refreshPromptAndButton() {
   const preview = buildCombinedPrompt();
   const filledCount = zones.filter((z) => z.note.trim()).length;
-  $("#promptPreview").textContent = preview || "Draw zones or write an edit note to build the prompt automatically.";
+  $("#promptPreview").textContent = preview || "Draw or auto-detect a zone to build the prompt automatically.";
   $("#dlgApplyEdit").disabled = !preview;
   $("#dlgApplyEdit").textContent = filledCount
     ? `Apply ${filledCount} Zone Edit${filledCount > 1 ? "s" : ""} in 1 Shot (0 cr)`
@@ -906,6 +896,297 @@ function refreshPromptAndButton() {
       ? `Add a note for your ${zones.length} zone${zones.length > 1 ? "s" : ""}`
       : "Apply Edit (0 credits)";
 }
+
+function renderZones(focusId = null) {
+  $("#zoneCount").textContent = `${zones.length} zone${zones.length === 1 ? "" : "s"}`;
+  $("#zoneList").innerHTML = zones.length
+    ? zones.map((z) => `
+      <div class="zone-item" style="border-color:${z.colorHex}55">
+        <div class="zone-head">
+          <span class="zone-tag"><span class="zone-num" style="background:${z.colorHex}">${z.id}</span><span style="color:${z.colorHex}">${z.colorName}</span><span class="zone-pos">${z.pos}</span></span>
+          <button type="button" class="btn small danger" data-delzone="${z.id}" style="padding:2px 7px;font-size:11px">×</button>
+        </div>
+        <input type="text" data-znote="${z.id}" value="${esc(z.note)}" placeholder="What should change inside this ${z.colorName.toLowerCase()} mark?" />
+      </div>
+    `).join("")
+    : `<div class="note" style="margin-top:0">Pick a manual tool (<b>Circle / Box / Pen</b>) or a <b>Magic · Auto-Detect</b> mode from the dropdown. Hover &amp; click any object — each zone gets its own color &amp; note so all edits run in <b>one shot (0 credits)</b>.</div>`;
+  refreshPromptAndButton();
+  if (focusId !== null) {
+    const inp = document.querySelector(`input[data-znote="${focusId}"]`);
+    if (inp) inp.focus();
+  }
+}
+
+function renderDetectedChips() {
+  const show = (tool === "coco" || tool === "gemini") && detectedBoxes.length > 0;
+  $("#detChipsWrap").hidden = !show;
+  if (!show) return;
+  $("#detChips").innerHTML = detectedBoxes.map((b, i) => `
+    <button type="button" class="det-chip" data-detidx="${i}">${esc(b.label)}${b.score ? ` · ${Math.round(b.score * 100)}%` : ""}</button>
+  `).join("");
+}
+
+function setTool(next) {
+  tool = next;
+  $("#toolSelect").value = next;
+  wandHover = null;
+  hoveredBox = null;
+  $("#hoverTag").hidden = true;
+  $("#geminiKeyBox").hidden = true;
+  const isMagic = next === "wand" || next === "coco" || next === "gemini";
+  $("#magicBar").hidden = !isMagic;
+  $("#tolWrap").hidden = next !== "wand";
+  $("#runDetectBtn").hidden = next !== "coco" && next !== "gemini";
+  if (next === "wand") {
+    $("#magicStatus").textContent = "Instant offline region detector (0 MB): hover any surface or object and click to create a colored zone.";
+    canvas.style.cursor = "cell";
+    if (!wandWork) buildWandBuffer();
+  } else if (next === "coco") {
+    $("#magicStatus").textContent = "Local AI (COCO-SSD, lazy-loaded in browser, no key): detects people & 80 everyday objects on hover.";
+    canvas.style.cursor = "pointer";
+    $("#runDetectBtn").textContent = "🎯 Scan (Local AI)";
+  } else if (next === "gemini") {
+    $("#magicStatus").textContent = "Semantic AI (Gemini Vision): detects ANY object including lamps, moons, signs & artistic scenes.";
+    canvas.style.cursor = "pointer";
+    $("#runDetectBtn").textContent = "🧠 Scan (Gemini Vision)";
+  } else {
+    canvas.style.cursor = "crosshair";
+  }
+  renderDetectedChips();
+  redrawCanvas();
+}
+
+function loadScriptOnce(src) {
+  return new Promise((ok, fail) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement("script");
+    s.src = src; s.crossOrigin = "anonymous";
+    s.onload = ok; s.onerror = () => fail(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+async function runCocoScan() {
+  if (!loadedImg) return;
+  $("#magicStatus").textContent = "Loading COCO-SSD local AI model (first run only, cached by browser)…";
+  $("#runDetectBtn").disabled = true;
+  try {
+    if (!cocoModelPromise) {
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");
+      cocoModelPromise = window.cocoSsd.load();
+    }
+    const model = await cocoModelPromise;
+    const preds = await model.detect(loadedImg);
+    detectedBoxes = preds.map((p) => ({
+      label: p.class,
+      score: p.score,
+      x1: p.bbox[0], y1: p.bbox[1],
+      x2: p.bbox[0] + p.bbox[2], y2: p.bbox[1] + p.bbox[3],
+      source: "coco",
+    }));
+    $("#magicStatus").textContent = detectedBoxes.length
+      ? `Found ${detectedBoxes.length} object(s). Hover on the image and click to mark!`
+      : "No COCO everyday objects found — try Magic Wand or Gemini Vision Scan for artistic scenes.";
+    renderDetectedChips();
+    redrawCanvas();
+  } catch (err) {
+    $("#magicStatus").textContent = `Local AI scan unavailable: ${err.message}`;
+    toast(err.message, true);
+  } finally {
+    $("#runDetectBtn").disabled = false;
+  }
+}
+
+async function runGeminiScan() {
+  if (!activeImg) return;
+  $("#magicStatus").textContent = "Scanning image semantically with Gemini Vision…";
+  $("#geminiKeyBox").hidden = true;
+  $("#runDetectBtn").disabled = true;
+  try {
+    const out = await api("vision_detect", { path: activeImg.path });
+    detectedBoxes = (out.objects || []).map((o) => ({
+      label: o.label,
+      x1: (o.box_2d[1] / 1000) * canvas.width,
+      y1: (o.box_2d[0] / 1000) * canvas.height,
+      x2: (o.box_2d[3] / 1000) * canvas.width,
+      y2: (o.box_2d[2] / 1000) * canvas.height,
+      source: "gemini",
+    }));
+    $("#magicStatus").textContent = detectedBoxes.length
+      ? `Gemini Vision (${out.model}) found ${detectedBoxes.length} object(s). Hover & click any box!`
+      : "No distinct objects returned — try Magic Wand or Circle.";
+    renderDetectedChips();
+    redrawCanvas();
+  } catch (err) {
+    if (String(err.message).includes("NO_GEMINI_KEY")) {
+      $("#magicStatus").textContent = "Gemini Vision needs a free Google AI Studio key (saved locally, never shared).";
+      $("#geminiKeyBox").hidden = false;
+    } else {
+      $("#magicStatus").textContent = err.message;
+      toast(err.message, true);
+    }
+  } finally {
+    $("#runDetectBtn").disabled = false;
+  }
+}
+
+$("#saveKeyBtn").onclick = async () => {
+  const key = $("#geminiKeyInput").value.trim();
+  if (!key) return;
+  $("#saveKeyBtn").disabled = true;
+  try {
+    await api("set_key", { key });
+    $("#geminiKeyInput").value = "";
+    $("#geminiKeyBox").hidden = true;
+    toast("Key verified & saved locally.");
+    await runGeminiScan();
+  } catch (err) { toast(err.message, true); }
+  $("#saveKeyBtn").disabled = false;
+};
+
+$("#toolSelect").onchange = (e) => {
+  const v = e.target.value;
+  setTool(v);
+  if (v === "coco" && !detectedBoxes.some((b) => b.source === "coco")) runCocoScan();
+  if (v === "gemini" && !detectedBoxes.some((b) => b.source === "gemini")) runGeminiScan();
+};
+$("#runDetectBtn").onclick = () => (tool === "coco" ? runCocoScan() : runGeminiScan());
+$("#detChips").onclick = (e) => {
+  const b = e.target.closest("button[data-detidx]"); if (!b) return;
+  const det = detectedBoxes[+b.dataset.detidx];
+  if (det) addZoneFromBox(det.x1, det.y1, det.x2, det.y2, "box", `replace ${det.label} with `);
+};
+
+function canvasPt(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+    y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+    sx: e.clientX - canvas.parentElement.getBoundingClientRect().left,
+    sy: e.clientY - canvas.parentElement.getBoundingClientRect().top,
+  };
+}
+
+function hitDetectedBox(x, y) {
+  const hits = detectedBoxes.filter((b) => x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2);
+  if (!hits.length) return null;
+  hits.sort((a, b) => (a.x2 - a.x1) * (a.y2 - a.y1) - (b.x2 - b.x1) * (b.y2 - b.y1));
+  return hits[0];
+}
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!loadedImg) return;
+  const p = canvasPt(e);
+  if (tool === "wand") {
+    wandHover = computeWandRegion(p.x, p.y);
+    if (wandHover) {
+      const pos = positionLabel(wandHover.x1, wandHover.y1, wandHover.x2, wandHover.y2, canvas.width, canvas.height);
+      const tag = $("#hoverTag");
+      tag.textContent = `✨ Click to mark (${pos})`;
+      tag.style.left = `${Math.min(canvas.parentElement.clientWidth - 180, Math.max(8, p.sx + 14))}px`;
+      tag.style.top = `${Math.max(8, p.sy - 32)}px`;
+      tag.hidden = false;
+    } else $("#hoverTag").hidden = true;
+    redrawCanvas();
+    return;
+  }
+  if (tool === "coco" || tool === "gemini") {
+    const hit = hitDetectedBox(p.x, p.y);
+    if (hit !== hoveredBox) {
+      hoveredBox = hit;
+      redrawCanvas();
+    }
+    const tag = $("#hoverTag");
+    if (hit) {
+      tag.textContent = `${hit.label}${hit.score ? ` · ${Math.round(hit.score * 100)}%` : ""} — click`;
+      tag.style.left = `${Math.min(canvas.parentElement.clientWidth - 190, Math.max(8, p.sx + 14))}px`;
+      tag.style.top = `${Math.max(8, p.sy - 32)}px`;
+      tag.hidden = false;
+    } else tag.hidden = true;
+    return;
+  }
+  if (!drawing || !draft) return;
+  if (draft.kind === "pen") draft.points.push({ x: p.x, y: p.y });
+  else { draft.x2 = p.x; draft.y2 = p.y; }
+  redrawCanvas();
+});
+
+canvas.addEventListener("pointerleave", () => {
+  wandHover = null; hoveredBox = null; $("#hoverTag").hidden = true;
+  if (!drawing) redrawCanvas();
+});
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!loadedImg) return;
+  const p = canvasPt(e);
+  if (tool === "wand") {
+    const reg = computeWandRegion(p.x, p.y);
+    if (reg) addZoneFromBox(reg.x1, reg.y1, reg.x2, reg.y2, "box", "");
+    return;
+  }
+  if (tool === "coco" || tool === "gemini") {
+    const hit = hitDetectedBox(p.x, p.y);
+    if (hit) addZoneFromBox(hit.x1, hit.y1, hit.x2, hit.y2, "box", `replace ${hit.label} with `);
+    return;
+  }
+  canvas.setPointerCapture(e.pointerId);
+  drawing = true;
+  const c = ZONE_COLORS[colorIdx];
+  draft = tool === "pen"
+    ? { kind: "pen", colorName: c.name, colorHex: c.hex, points: [{ x: p.x, y: p.y }] }
+    : { kind: tool, colorName: c.name, colorHex: c.hex, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+  redrawCanvas();
+});
+
+canvas.addEventListener("pointerup", () => {
+  if (!drawing || !draft) return;
+  drawing = false;
+  const [minX, minY, maxX, maxY] = boundsOf(draft);
+  if (Math.hypot(maxX - minX, maxY - minY) < Math.max(18, canvas.width * 0.015)) {
+    draft = null; redrawCanvas(); return;
+  }
+  const id = zones.length ? Math.max(...zones.map((z) => z.id)) + 1 : 1;
+  const pos = positionLabel(minX, minY, maxX, maxY, canvas.width, canvas.height);
+  zones.push({ ...draft, id, pos, note: "" });
+  draft = null;
+  if (autoAdvanceColor) colorIdx = (colorIdx + 1) % ZONE_COLORS.length;
+  renderSwatches(); redrawCanvas(); renderZones(id);
+});
+
+function openImageModal(img) {
+  activeImg = img;
+  zones = []; draft = null; drawing = false; colorIdx = 0; autoAdvanceColor = true;
+  detectedBoxes = []; hoveredBox = null; wandHover = null; wandWork = null;
+  $("#globalEdit").value = "";
+  $("#dlgTitle").textContent = img.name;
+  $("#dlgPath").textContent = img.path;
+  $("#dlgDownload").href = mediaUrl(img.path);
+  $("#dlgDownload").download = img.name;
+  renderSwatches();
+  renderZones();
+  setTool("circle");
+
+  const imageEl = new Image();
+  imageEl.crossOrigin = "anonymous";
+  imageEl.onload = () => {
+    loadedImg = imageEl;
+    canvas.width = imageEl.naturalWidth || 1024;
+    canvas.height = imageEl.naturalHeight || 1024;
+    buildWandBuffer();
+    redrawCanvas();
+  };
+  imageEl.onerror = () => toast("Could not load image into canvas.", true);
+  imageEl.src = mediaUrl(img.path);
+  $("#imgDlg").showModal();
+}
+
+$("#swatches").onclick = (e) => {
+  const b = e.target.closest("button[data-cidx]"); if (!b) return;
+  colorIdx = +b.dataset.cidx; autoAdvanceColor = false; renderSwatches();
+};
+$("#undoZone").onclick = () => { zones.pop(); redrawCanvas(); renderZones(); };
+$("#clearZones").onclick = () => { zones = []; colorIdx = 0; autoAdvanceColor = true; renderSwatches(); redrawCanvas(); renderZones(); };
 $("#zoneList").addEventListener("input", (e) => {
   const id = e.target.dataset.znote; if (!id) return;
   const z = zones.find((x) => String(x.id) === id);
@@ -920,13 +1201,13 @@ $("#zoneList").addEventListener("click", (e) => {
 $("#globalEdit").addEventListener("input", refreshPromptAndButton);
 
 async function uploadAnnotatedCanvas(baseName) {
+  redrawCanvas(true); // clean export without hover preview masks
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  redrawCanvas(false);
   if (!blob) throw new Error("Failed to export annotated canvas.");
   const guideName = `${baseName.replace(/\.[^.]+$/, "")}-annotated.png`;
   const res = await fetch(`/api/upload?name=${encodeURIComponent(guideName)}`, {
-    method: "POST",
-    headers: { "x-flow-token": TOKEN },
-    body: blob,
+    method: "POST", headers: { "x-flow-token": TOKEN }, body: blob,
   });
   const out = await res.json();
   if (!res.ok) throw new Error(out.error || "Annotated upload failed.");
@@ -936,69 +1217,43 @@ async function uploadAnnotatedCanvas(baseName) {
 $("#dlgApplyEdit").onclick = async () => {
   if (!activeImg) return;
   const prompt = buildCombinedPrompt();
-  if (!prompt) { toast("Draw a zone and add a note first.", true); return; }
-  const btn = $("#dlgApplyEdit");
-  btn.disabled = true;
-  btn.textContent = "Uploading guide & queueing…";
+  if (!prompt) { toast("Draw or detect a zone first.", true); return; }
+  const btn = $("#dlgApplyEdit"); btn.disabled = true; btn.textContent = "Uploading guide & queueing…";
   try {
     const refs = [activeImg.path];
-    if (zones.some((z) => z.note.trim())) {
-      const guidePath = await uploadAnnotatedCanvas(activeImg.name);
-      refs.push(guidePath);
-    }
+    if (zones.some((z) => z.note.trim())) refs.push(await uploadAnnotatedCanvas(activeImg.name));
     const project = state.project.trim() || "Images";
     rememberImgFolder(project);
     await api("generate", {
       project,
       scenes: [{
-        prompt,
-        type: "image",
-        aspect_ratio: state.aspect,
-        variants: state.variants,
-        download_quality: state.quality,
-        max_credits: 0,
+        prompt, type: "image", aspect_ratio: state.aspect, variants: state.variants,
+        download_quality: state.quality, max_credits: 0,
         ...(state.model ? { model: state.model } : {}),
         reference_images: refs,
       }],
     });
-    toast(`Queued multi-zone edit (${refs.length} ref${refs.length > 1 ? "s" : ""}, 0 credits)!`);
-    $("#imgDlg").close();
-    poll();
-    loadGallery(project.replace(/[^\w.-]+/g, "_"));
-  } catch (err) {
-    toast(err.message, true);
-  } finally {
-    btn.disabled = false;
-    renderZones();
-  }
+    toast(`Queued edit (${refs.length} ref${refs.length > 1 ? "s" : ""}, 0 credits)!`);
+    $("#imgDlg").close(); poll(); loadGallery(project.replace(/[^\w.-]+/g, "_"));
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; renderZones(); }
 };
 
-/* ---------- Queue & Events ---------- */
+/* ---------- Queue & Main Events ---------- */
 function renderJobs() {
   const mine = JOBS.filter((j) => isImgFolderName(j.project));
   const active = mine.filter((j) => j.status === "queued" || j.status === "running").length;
   $("#qSummary").textContent = active ? `${active} running` : mine.length ? `${mine.length} recent` : "idle";
-  if (!mine.length) {
-    $("#queueList").innerHTML = `<div class="empty" style="padding:12px">No active image jobs.</div>`;
-    return;
-  }
-  $("#queueList").innerHTML = mine.slice(-6).reverse().map((j) => {
-    const folder = String(j.project || "").split(/[\\/]/).pop();
-    const label = [folder, j.scene].filter(Boolean).join(" · ") || j.id;
-    return `
-    <div class="job">
-      <div style="min-width:0">
-        <b>${esc(label)}</b>
-        <small>${esc((j.error || j.note || j.prompt || j.status).slice(0, 110))}</small>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-        <span class="st ${esc(j.status)}">${esc(j.status)}</span>
+  $("#queueList").innerHTML = mine.length
+    ? mine.slice(-6).reverse().map((j) => {
+      const folder = String(j.project || "").split(/[\\/]/).pop();
+      const label = [folder, j.scene].filter(Boolean).join(" · ") || j.id;
+      return `<div class="job"><div style="min-width:0"><b>${esc(label)}</b><small>${esc((j.error || j.note || j.prompt || j.status).slice(0, 110))}</small></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><span class="st ${esc(j.status)}">${esc(j.status)}</span>
         ${j.status === "queued" ? `<button class="btn small" data-cancel="${esc(j.id)}">Cancel</button>` : ""}
-        ${j.status === "failed" ? `<button class="btn small" data-retry="${esc(j.id)}">Retry</button>` : ""}
-      </div>
-    </div>
-  `;
-  }).join("");
+        ${j.status === "failed" ? `<button class="btn small" data-retry="${esc(j.id)}">Retry</button>` : ""}</div></div>`;
+    }).join("")
+    : `<div class="empty" style="padding:12px">No active image jobs.</div>`;
 }
 
 async function poll() {
@@ -1010,118 +1265,72 @@ async function poll() {
     $("#stDot").className = `dot ${f.signedIn && f.inProject ? "ok" : "bad"}`;
     $("#stText").textContent = f.signedIn ? (f.inProject ? "Ready" : "Open a Flow project") : "Sign in required";
     if (typeof f.credits_remaining === "number") $("#crPill").textContent = `${f.credits_remaining.toLocaleString()} credits`;
-    JOBS = s.jobs || [];
-    renderJobs();
+    JOBS = s.jobs || []; renderJobs();
     const busy = JOBS.some((j) => j.status === "queued" || j.status === "running");
     if (poll._wasBusy && !busy) loadGallery();
     poll._wasBusy = busy;
     pollTimer = setTimeout(poll, busy ? 3000 : 12000);
   } catch {
-    $("#stDot").className = "dot bad";
-    $("#stText").textContent = "Server offline";
+    $("#stDot").className = "dot bad"; $("#stText").textContent = "Server offline";
     pollTimer = setTimeout(poll, 5000);
   }
 }
 
-$("#modeSwitch").onclick = (e) => {
-  const b = e.target.closest("button[data-mode]"); if (!b) return;
-  state.mode = b.dataset.mode; save(); renderComposer();
-};
+$("#modeSwitch").onclick = (e) => { const b = e.target.closest("button[data-mode]"); if (!b) return; state.mode = b.dataset.mode; save(); renderComposer(); };
 $("#prompt").oninput = (e) => { state.prompt = e.target.value; save(); renderComposer(); };
 $("#model").onchange = (e) => { state.model = e.target.value; save(); renderComposer(); };
 $("#aspect").onchange = (e) => { state.aspect = e.target.value; save(); renderComposer(); };
 $("#project").oninput = (e) => { state.project = e.target.value; save(); };
 $("#variantsSeg").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; state.variants = +b.dataset.v; save(); renderComposer(); };
 $("#qualitySeg").onclick = (e) => { const b = e.target.closest("button[data-q]"); if (!b) return; state.quality = b.dataset.q; save(); renderComposer(); };
-$("#clearEdit").onclick = () => { state.editingLabel = ""; state.refs = []; save(); renderComposer(); };
-
-$("#refsRow").onclick = (e) => {
-  const b = e.target.closest("button[data-rmref]"); if (!b) return;
-  state.refs.splice(+b.dataset.rmref, 1); save(); renderComposer();
-};
-$("#castBar").onclick = (e) => {
-  const b = e.target.closest("button[data-addchar]"); if (!b) return;
-  addRef({ asset: b.dataset.addchar, label: b.dataset.addchar });
-};
+$("#refsRow").onclick = (e) => { const b = e.target.closest("button[data-rmref]"); if (!b) return; state.refs.splice(+b.dataset.rmref, 1); save(); renderComposer(); };
+$("#castBar").onclick = (e) => { const b = e.target.closest("button[data-addchar]"); if (!b) return; addRef({ asset: b.dataset.addchar, label: b.dataset.addchar }); };
 $("#loadCharsBtn").onclick = loadCharacters;
 
 $("#refUpload").onchange = async (e) => {
   const file = e.target.files?.[0]; if (!file) return;
   try {
-    const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
-      method: "POST",
-      headers: { "x-flow-token": TOKEN },
-      body: file,
-    });
+    const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "x-flow-token": TOKEN }, body: file });
     const out = await res.json();
     if (!res.ok) throw new Error(out.error || "Upload failed");
-    addRef({ path: out.path, label: file.name });
-    toast(`Added reference: ${file.name}`);
+    addRef({ path: out.path, label: file.name }); toast(`Added reference: ${file.name}`);
   } catch (err) { toast(err.message, true); }
   e.target.value = "";
 };
-
 $("#toggleNewChar").onclick = () => { $("#newCharBox").hidden = !$("#newCharBox").hidden; };
 $("#chCancelBtn").onclick = () => { $("#newCharBox").hidden = true; };
 $("#chCreateBtn").onclick = async () => {
   const name = $("#chName").value.trim(), describe = $("#chDesc").value.trim();
-  if (!name || !describe) { toast("Character name and description are required.", true); return; }
+  if (!name || !describe) { toast("Name and description required.", true); return; }
   $("#chCreateBtn").disabled = true;
   try {
     await api("character", { name, describe, personality: $("#chMood").value.trim() || undefined });
     toast(`Created character: ${name}`);
-    $("#newCharBox").hidden = true;
-    $("#chName").value = ""; $("#chDesc").value = ""; $("#chMood").value = "";
-    await loadCharacters();
-    addRef({ asset: name, label: name });
+    $("#newCharBox").hidden = true; $("#chName").value = ""; $("#chDesc").value = ""; $("#chMood").value = "";
+    await loadCharacters(); addRef({ asset: name, label: name });
   } catch (err) { toast(err.message, true); }
   $("#chCreateBtn").disabled = false;
 };
-
 $("#goBtn").onclick = async () => {
   const project = state.project.trim() || "Images";
   rememberImgFolder(project);
   const refs = state.refs.map((r) => (r.asset ? `asset:${r.asset}` : r.path));
   try {
     if (state.mode === "batch") {
-      const scenes = batchPrompts();
-      if (!scenes.length) return;
-      const namedRefs = state.refs.map((r, i) => ({
-        name: r.asset || `Ref${i + 1}`,
-        image: r.asset ? `asset:${r.asset}` : r.path,
-        kind: r.asset ? "character" : "object",
-      }));
-      await api("agent", {
-        project,
-        scenes,
-        aspect_ratio: state.aspect,
-        download_quality: state.quality,
-        ...(namedRefs.length ? { references: namedRefs } : {}),
-      });
+      const scenes = batchPrompts(); if (!scenes.length) return;
+      const namedRefs = state.refs.map((r, i) => ({ name: r.asset || `Ref${i + 1}`, image: r.asset ? `asset:${r.asset}` : r.path, kind: r.asset ? "character" : "object" }));
+      await api("agent", { project, scenes, aspect_ratio: state.aspect, download_quality: state.quality, ...(namedRefs.length ? { references: namedRefs } : {}) });
       toast(`Queued bulk batch of ${scenes.length} images (0 credits).`);
     } else {
       await api("generate", {
         project,
-        scenes: [{
-          prompt: state.prompt.trim(),
-          type: "image",
-          aspect_ratio: state.aspect,
-          variants: state.variants,
-          download_quality: state.quality,
-          max_credits: 0,
-          ...(state.model ? { model: state.model } : {}),
-          ...(refs.length ? { reference_images: refs } : {}),
-        }],
+        scenes: [{ prompt: state.prompt.trim(), type: "image", aspect_ratio: state.aspect, variants: state.variants, download_quality: state.quality, max_credits: 0, ...(state.model ? { model: state.model } : {}), ...(refs.length ? { reference_images: refs } : {}) }],
       });
       toast(`Queued ${state.variants} image(s) (${state.quality === "upscaled" ? "2K" : "1K"}, 0 credits).`);
     }
-    state.editingLabel = "";
-    save(); renderComposer();
-    poll();
-    loadGallery(project.replace(/[^\w.-]+/g, "_"));
+    poll(); loadGallery(project.replace(/[^\w.-]+/g, "_"));
   } catch (err) { toast(err.message, true); }
 };
-
 $("#galProject").onchange = renderGallery;
 $("#galRefresh").onclick = () => loadGallery();
 $("#galTrash").onclick = async () => {
@@ -1135,21 +1344,18 @@ $("#galGrid").onclick = (e) => {
   const qe = e.target.closest("button[data-quickedit]");
   if (qe) { e.stopPropagation(); return openImageModal(imgs[+qe.dataset.quickedit]); }
   const qr = e.target.closest("button[data-quickref]");
-  if (qr) { e.stopPropagation(); const im = imgs[+qr.dataset.quickref]; addRef({ path: im.path, label: im.name }); toast(`Added reference: ${im.name}`); return; }
+  if (qr) { e.stopPropagation(); const im = imgs[+qr.dataset.quickref]; addRef({ path: im.path, label: im.name }); toast(`Added ref: ${im.name}`); return; }
   const card = e.target.closest(".img-card");
   if (card) openImageModal(imgs[+card.dataset.imgidx]);
 };
-
 $("#dlgClose").onclick = () => $("#imgDlg").close();
-$("#dlgUseRef").onclick = () => { if (!activeImg) return; addRef({ path: activeImg.path, label: activeImg.name }); $("#imgDlg").close(); toast(`Added reference: ${activeImg.name}`); };
+$("#dlgUseRef").onclick = () => { if (!activeImg) return; addRef({ path: activeImg.path, label: activeImg.name }); $("#imgDlg").close(); toast(`Added ref: ${activeImg.name}`); };
 $("#dlgDelete").onclick = async () => {
   if (!activeImg || !confirm(`Move "${activeImg.name}" to Recycle Bin / Trash?`)) return;
   try { await api("discard", { path: activeImg.path }); $("#imgDlg").close(); toast("Moved to bin."); loadGallery(); } catch (err) { toast(err.message, true); }
 };
-
 $("#queueList").onclick = async (e) => {
-  const c = e.target.closest("button[data-cancel]");
-  const r = e.target.closest("button[data-retry]");
+  const c = e.target.closest("button[data-cancel]"), r = e.target.closest("button[data-retry]");
   try {
     if (c) { await api("cancel", { job_id: c.dataset.cancel }); toast("Cancelled."); poll(); }
     if (r) { await api("retry", { job_ids: [r.dataset.retry] }); toast("Re-queued."); poll(); }
