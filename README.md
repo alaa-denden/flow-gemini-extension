@@ -192,9 +192,9 @@ gemini extensions validate .
 
 ## Maintainer & Channel
 
-- **Creator / Maintainer:** **علاء الدين دندن** (`Rvigoo` / `rvigo dev`)
+- **Creator / Maintainer:** **علاء الدين دندن**
 - **YouTube:** [youtube.com/@علاء_الدين_دندن](https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86)
-- **GitHub:** [github.com/Rvigoo](https://github.com/Rvigoo)
+- **GitHub:** [علاء الدين دندن](https://github.com/Rvigoo)
 
 > Follow on YouTube for demos, tutorials, and updates · Suivez la chaîne pour les démos et tutos · تابع القناة للشروحات والتحديثات.
 
