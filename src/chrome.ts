@@ -20,7 +20,7 @@ export const PROFILE_DIR = join(HOME_DIR, "chrome-profile");
 export const CDP_PORT = Number(process.env.FLOW_MCP_CDP_PORT ?? 9333);
 const CDP_URL = `http://127.0.0.1:${CDP_PORT}`;
 
-const CHROME_PATHS = [
+export const CHROME_PATHS = [
   process.env.FLOW_MCP_CHROME,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome",

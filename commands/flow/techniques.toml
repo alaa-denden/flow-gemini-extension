@@ -1,0 +1,5 @@
+description = "List built-in camera move and transition prompt presets for Google Flow."
+
+prompt = """
+Call `flow_techniques` (filter by category if specified in: {{args}}) and present the presets concisely with their ID, category, and when to use each.
+"""

@@ -1,0 +1,11 @@
+description = "Turn a topic into a credit-safe Google Flow storyboard and validate it with flow_cost_plan."
+
+prompt = """
+Build a concrete, visual storyboard for: {{args}}
+
+Steps:
+1. Call `flow_techniques` so camera movements use verified preset IDs.
+2. Draft concise English scene prompts (action, shot, camera move, location, light, sound). Keep scenes <= 10s at 720p unless needed, and use 0-credit images where helpful.
+3. Call `flow_cost_plan` with the drafted scenes BEFORE calling `flow_generate`.
+4. Show the scene list, estimated credit range, warnings, and tips. Wait for user confirmation before spending any credits.
+"""

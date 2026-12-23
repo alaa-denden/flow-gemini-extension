@@ -1,0 +1,41 @@
+{
+  "name": "flow-gemini",
+  "version": "0.2.0",
+  "description": "Drive Google Flow from Gemini CLI using your Google AI account credits, with credit-safe cost planning, local FFmpeg/whisper diagnostics, narration, captions, and Windows-verified tooling.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "flow": {
+      "command": "node",
+      "args": ["${extensionPath}/scripts/start-mcp.mjs"],
+      "env": {
+        "GEMINI_API_KEY": "${env:GEMINI_API_KEY}",
+        "FLOW_MCP_OUTPUT": "${env:FLOW_MCP_OUTPUT}",
+        "FLOW_MCP_CHROME": "${env:FLOW_MCP_CHROME}",
+        "FLOW_MCP_CDP_PORT": "${env:FLOW_MCP_CDP_PORT}"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "Google AI Studio API Key (Optional)",
+      "description": "Optional free key for Google AI Studio narration voices (Kokoro local voice works with no key).",
+      "envVar": "GEMINI_API_KEY",
+      "secure": true
+    },
+    {
+      "name": "Output Folder (Optional)",
+      "description": "Where downloaded clips, images, captions, and assembled videos are saved (default: ~/flow-mcp-out).",
+      "envVar": "FLOW_MCP_OUTPUT"
+    },
+    {
+      "name": "Chrome Executable Path (Optional)",
+      "description": "Custom path to Google Chrome if auto-detection cannot find it.",
+      "envVar": "FLOW_MCP_CHROME"
+    },
+    {
+      "name": "CDP Port (Optional)",
+      "description": "Remote debugging port for the dedicated Flow Chrome window (default: 9333).",
+      "envVar": "FLOW_MCP_CDP_PORT"
+    }
+  ]
+}

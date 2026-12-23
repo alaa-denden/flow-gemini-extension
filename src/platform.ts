@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, renameSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, extname, join } from "node:path";
 
@@ -76,6 +76,18 @@ export function extractZip(zip: string, dest: string): string[] {
   };
   walk(dest);
   return files;
+}
+
+// Moves a file across filesystems/drives safely: tries renameSync first, and falls back to copy + unlink on EXDEV
+// (common on Windows when Chrome downloads to C:\ and FLOW_MCP_OUTPUT lives on another drive).
+export function moveFile(src: string, dest: string): void {
+  try {
+    renameSync(src, dest);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== "EXDEV") throw err;
+    copyFileSync(src, dest);
+    unlinkSync(src);
+  }
 }
 
 // Opens a page in the default browser.

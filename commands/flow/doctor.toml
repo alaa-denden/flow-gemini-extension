@@ -1,0 +1,6 @@
+description = "Check local setup for Google Flow, Chrome, FFmpeg, whisper.cpp, disk space, and CDP status."
+
+prompt = """
+Call `flow_doctor` and present a clear table showing what is ready and any exact install commands needed for this operating system. Do not expose any secret values.
+If `ready_for_flow` is true and the user asked to check their account too, also call `flow_status` with `detailed: true`.
+"""

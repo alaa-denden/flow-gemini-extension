@@ -12,6 +12,7 @@ import { CLASSIC_ASPECTS, IMAGE_ASPECTS, characterLook, createCharacter, createP
 import { JobQueue, type Job } from "./queue.js";
 import { BIN, COMPUTER, moveToBin } from "./platform.js";
 import { TECHNIQUES, techniqueById } from "./techniques.js";
+import { planCost, runDoctor } from "./doctor.js";
 
 export const OUTPUT_ROOT = process.env.FLOW_MCP_OUTPUT ?? join(homedir(), "flow-mcp-out");
 const words = (s: string) => s.split(/[^a-z0-9]+/i).filter((w) => w.length > 3).map((w) => w.toLowerCase());
@@ -126,6 +127,11 @@ const captionFields = {
 
 export const shapes = {
   status: { detailed: z.boolean().default(true).describe("false skips the plan/credits readout, which briefly opens Flow's account panel.") },
+  doctor: {},
+  cost_plan: {
+    scenes: z.array(sceneSchema).min(1).max(100),
+    max_credits: z.number().int().min(0).optional().describe("Default safety cap per video scene when a scene does not set its own (default 25). 0 = quote-only dry run."),
+  },
   generate: {
     project: z.string().min(1).describe("Folder name for the downloaded clips, e.g. 'HotelPromo'."),
     scenes: z.array(sceneSchema).min(1).max(100),
@@ -934,4 +940,12 @@ export async function captionsHere({ project, ...a }: Args<"captions">) {
 
 export async function captionSetupHere() {
   return captionSetup();
+}
+
+export async function doctorHere() {
+  return runDoctor(OUTPUT_ROOT);
+}
+
+export async function costPlanHere(args: { scenes: Args<"cost_plan">["scenes"]; max_credits?: number }) {
+  return planCost(args);
 }

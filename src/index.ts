@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { LocalCore, shapes, type Core } from "./core.js";
+import { LocalCore, costPlanHere, doctorHere, shapes, type Core } from "./core.js";
 import { PLAYBOOK } from "./playbook.js";
 import { RemoteCore } from "./remote.js";
 import { PORT, startServer } from "./server.js";
@@ -83,6 +83,30 @@ async function waitFor({ job_ids, timeout_seconds }: { job_ids?: string[]; timeo
   const queued = (await core.wait({ job_ids: jobs, timeout_seconds: left })) as { finished: boolean };
   return mine.length ? { ...queued, finished: queued.finished && tasksFinished, tasks: done } : queued;
 }
+
+server.registerTool(
+  "flow_doctor",
+  {
+    title: "Diagnose local Flow environment",
+    description:
+      "Check Node.js >= 22, Google Chrome, CDP port, FFmpeg/ffprobe, whisper.cpp, Kokoro TTS, output folder writability/free disk space, and whether GEMINI_API_KEY is set (never exposes key values). Local, instant, no browser needed.",
+    inputSchema: shapes.doctor,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  () => reply(doctorHere()),
+);
+
+server.registerTool(
+  "flow_cost_plan",
+  {
+    title: "Estimate credits and validate storyboard",
+    description:
+      "Dry-run estimator and pitfall checker for flow_generate. Computes estimated credit range (images = 0, Omni 1.2 Flash 360p/720p, Veo 3.1 Lite), checks aspect ratio/technique/chain_previous errors, warns on references+frames conflicts and scenes exceeding max_credits, and recommends flow_agent_images for large image batches. Spends 0 credits.",
+    inputSchema: shapes.cost_plan,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  (args) => reply(costPlanHere(args)),
+);
 
 server.registerTool(
   "flow_status",

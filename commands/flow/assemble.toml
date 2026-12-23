@@ -1,0 +1,10 @@
+description = "Assemble downloaded Flow clips into one finished MP4 with optional voiceover, ducking, and -14 LUFS loudness."
+
+prompt = """
+Help assemble this project with `flow_assemble`: {{args}}
+
+Steps:
+1. Confirm the project folder name, clip order, optional voiceover/music paths, and target loudness (default `-14` LUFS for social video).
+2. Call `flow_assemble` (local FFmpeg, 0 credits).
+3. If `still_working: true` is returned, poll `flow_wait` with the `task_id` rather than re-running `flow_assemble`.
+"""

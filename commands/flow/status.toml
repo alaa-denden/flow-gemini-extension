@@ -1,0 +1,9 @@
+description = "Show Google Flow sign-in state, open project, plan, credits remaining, and job queue."
+
+prompt = """
+Call `flow_status` with `detailed: true`. Summarize:
+- Signed-in status and open project
+- Plan and remaining credits
+- Active or failed queue jobs
+- Recommended next action if anything needs fixing (e.g., running `npm run login`)
+"""

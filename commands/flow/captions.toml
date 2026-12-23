@@ -1,0 +1,10 @@
+description = "Transcribe a local video with whisper.cpp, verify wording, and prepare captions."
+
+prompt = """
+Prepare captions for: {{args}}
+
+Steps:
+1. Call `flow_transcribe` on the video path (pass the language code if known).
+2. Show the detected language and full transcript, highlighting any likely mishearings for the user to confirm.
+3. Do NOT call `flow_captions` until the user approves the corrected text. Ask which style (`bold`, `highlight`, `reveal`, `clean`, `boxed`) and aspect/position they want if unspecified.
+"""
