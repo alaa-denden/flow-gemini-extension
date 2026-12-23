@@ -4,6 +4,8 @@ All notable changes to **`flow-gemini-extension`** are documented here. Built on
 
 ## [Unreleased]
 ### Added
+- **Obsidian Glass `Flow Studio` redesign (`/`)** matching `Images Studio` (`/images`), with cohesive glassmorphism cards, cyan/indigo accents, full-width Voice dropdown, and direct `Open Google Flow ↗` call-to-action when no project is open.
+- **Keys, Plans & Connections Hub (`#keysDlg` / `/#keys`)**: auto-detects what is ready locally (free local **Kokoro TTS** vs **Google Flow** vs optional API engines **Google AI Studio**, **Fish Audio**, **ElevenLabs**), auto-selects a ready voice engine on load, stores keys locally (`0600`), syncs `#keys` hash on open/close/`hashchange`, and provides direct 1-click links to sign in or create API keys (including `Get free key ↗` inside `Images Studio`'s Gemini Vision inline key card).
 - **ElevenLabs TTS engine (`elevenlabs`)** (`src/elevenlabs.ts`, `flow_narrate`, `flow_voices`, `Flow Studio → Voice`): models `eleven_v3` / `eleven_v4` / `eleven_multilingual_v2` / `eleven_flash_v2_5`, preset voices + custom `voice_id`, inline audio tags, and `0600` local key storage (`~/.flow-mcp/elevenlabs-key`).
 - **Fish Audio TTS engine (`fish`)** alongside **Kokoro** and **Google AI Studio** (`src/fish.ts`, `flow_narrate`, `flow_voices`, `Flow Studio → Voice`): multilingual FR/AR/EN, models `s3-pro` / `s2.1-pro` / `s2-pro`, optional cloned/library `reference_id`, inline emotion tags (`[whisper]`, `[laugh]`), and key validation/storage (`0600` in `~/.flow-mcp/fish-key`).
 - **Next-Gen `Images Studio` v2 (`/images`)** redesign (dark obsidian glass aesthetic, ambient cyan/indigo glow, separate from Film Studio).

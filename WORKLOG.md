@@ -10,3 +10,5 @@
 - 2026-12-23: Linked `flow-gemini` locally into Gemini CLI `0.72.0` (`Extension "flow-gemini" linked successfully and enabled.`).
 - 2026-12-23: Researched top real open issues on `ffroliva/gflow-cli` (#559: 133 comments, #639: 29) and `GTAI-1/flow-mcp` (5/5 top issues = Flow UI drift).
 - 2026-12-23: Added v0.3.0 features: `flow_ui_probe` canary (`src/ui-probe.ts`), `plan: "free" | "pro" | "ultra"` budget optimizer in `flow_cost_plan`, `/flow:probe` & `/flow:free-short` slash commands, and unit tests.
+- 2026-12-23: Added dedicated `/images` Images Studio, Circle-to-Edit multi-zone annotations, Magic Wand / COCO-SSD / Gemini Vision Scan, Fish Audio (`src/fish.ts`), and ElevenLabs (`src/elevenlabs.ts`).
+- 2026-12-23: Redesigned `Flow Studio` (`/`) with Obsidian Glass theme matching `/images`, added Keys/Plans & Connections Hub (`/#keys`) with auto-detect & direct links, `autoSelectReadyVoiceEngine()`, full-width `#n_voice`, `#keys` hash sync, and verified `45/45` tests + headless Chrome screenshots (zero `pageerror`s).

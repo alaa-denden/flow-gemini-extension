@@ -10,7 +10,7 @@
   <a href="https://github.com/alaa-denden/flow-gemini-extension/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-38BDF8?style=flat-square" alt="Release v0.3.0" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-34D399?style=flat-square&logo=node.js&logoColor=white" alt="Node >= 22" />
   <img src="https://img.shields.io/badge/Gemini_CLI-Extension-818CF8?style=flat-square" alt="Gemini CLI Extension" />
-  <img src="https://img.shields.io/badge/tests-41%2F41_passing-34D399?style=flat-square" alt="Tests 41/41 passing" />
+  <img src="https://img.shields.io/badge/tests-45%2F45_passing-34D399?style=flat-square" alt="Tests 45/45 passing" />
   <img src="https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-64748B?style=flat-square" alt="Cross-platform" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-F59E0B?style=flat-square" alt="License ISC" /></a>
   <a href="https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86"><img src="https://img.shields.io/badge/YouTube-%40%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube @علاء_الدين_دندن" /></a>
@@ -41,6 +41,8 @@ Google Flow changes its web UI frequently, breaking browser-based tools with sil
 | --- | :---: | :---: |
 | Dedicated **Images Studio** (`/images`) with bulk batch (up to 50), characters & `1K`/`2K` | — | Yes |
 | **Circle-to-Edit** multi-zone color-coded canvas annotations (edit N objects in 1 shot!) | — | Yes |
+| Obsidian Glass **Flow Studio** + **Keys & Plans Hub** (`/#keys`) with auto-detect & 1-click key links | — | Yes |
+| **4 Voice Engines**: Kokoro (local free), Google AI Studio, **Fish Audio**, **ElevenLabs** | 2 engines | **4 engines** |
 | Native `gemini-extension.json` + `GEMINI.md` + keychain settings | — | Yes |
 | Built-in Gemini CLI `/flow:*` slash commands | — | **8 commands** |
 | `flow_ui_probe` live UI layout canary + sanitized issue report | — | Yes |
@@ -48,7 +50,7 @@ Google Flow changes its web UI frequently, breaking browser-based tools with sil
 | `flow_doctor` cross-platform environment diagnostic | — | Yes |
 | Windows cross-drive `EXDEV` download fix (`moveFile`) | Open PR #68 | Fixed |
 | Safe stdio bootstrap (`scripts/start-mcp.mjs`) | — | Yes |
-| Verified on real Windows 11 (`41/41` tests) | Untested | Verified |
+| Verified on real Windows 11 (`45/45` tests) | Untested | Verified |
 | Works with Claude Code & Codex (stdio MCP) | Yes | Yes |
 
 ---
