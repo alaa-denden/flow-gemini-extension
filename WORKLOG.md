@@ -7,4 +7,6 @@
 - 2026-12-23: Implemented `moveFile` (`EXDEV` fix), `src/doctor.ts` (`flow_doctor`, `flow_cost_plan`), `scripts/start-mcp.mjs`, `gemini-extension.json`, `GEMINI.md`, 6 slash commands, `test/extension.test.mjs`, and community/CI docs.
 - 2026-12-23: Verified `npm test` (38/38 pass), `gemini extensions validate .` (pass), and live Windows `flow_doctor` / `flow_cost_plan` smoke tests.
 - 2026-12-23: Hardened `scripts/start-mcp.mjs` to strip empty/uninterpolated env vars before starting the MCP server.
-- 2026-12-23: Prepared clean local Git commit; ready to publish to GitHub once `gh auth login` is completed.
+- 2026-12-23: Linked `flow-gemini` locally into Gemini CLI `0.72.0` (`Extension "flow-gemini" linked successfully and enabled.`).
+- 2026-12-23: Researched top real open issues on `ffroliva/gflow-cli` (#559: 133 comments, #639: 29) and `GTAI-1/flow-mcp` (5/5 top issues = Flow UI drift).
+- 2026-12-23: Added v0.3.0 features: `flow_ui_probe` canary (`src/ui-probe.ts`), `plan: "free" | "pro" | "ultra"` budget optimizer in `flow_cost_plan`, `/flow:probe` & `/flow:free-short` slash commands, and unit tests.

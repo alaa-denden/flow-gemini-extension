@@ -1,0 +1,10 @@
+description = "Inspect the live Google Flow UI layout and generate a sanitized selector diagnostic report."
+
+prompt = """
+Call `flow_ui_probe` (read-only, 0 credits).
+Present:
+- Detected layout (`classic`, `agent-first`, `home`, `signed-out`, or `unknown`) and language
+- Controls found vs missing
+- Warnings and exact next steps
+- If the layout is `unknown` or expected controls are missing, display the `issue_report_markdown` block so the user can paste it directly into a GitHub issue.
+"""

@@ -179,13 +179,30 @@ export function estimateSceneCredits(scene: CostPlanSceneInput): { min: number; 
   };
 }
 
-export function planCost(input: { scenes: CostPlanSceneInput[]; max_credits?: number }) {
+export type FlowPlanTier = "free" | "pro" | "ultra";
+
+export const PLAN_DEFAULT_BUDGETS: Record<FlowPlanTier, number> = {
+  free: 50,
+  pro: 1000,
+  ultra: 12500,
+};
+
+export function planCost(input: {
+  scenes: CostPlanSceneInput[];
+  max_credits?: number;
+  plan?: FlowPlanTier;
+  budget_credits?: number;
+}) {
   const defaultCap = input.max_credits ?? 25;
+  const plan = input.plan;
+  const budgetCredits = input.budget_credits ?? (plan ? PLAN_DEFAULT_BUDGETS[plan] : undefined);
   const errors: string[] = [];
   const warnings: string[] = [];
   const tips: string[] = [];
+  const optimizations: string[] = [];
   let minTotal = 0;
   let maxTotal = 0;
+  let optimizedMaxTotal = 0;
   let imageScenes = 0;
   let videoScenes = 0;
 
@@ -227,8 +244,19 @@ export function planCost(input: { scenes: CostPlanSceneInput[]; max_credits?: nu
       sceneWarnings.push(`Scene ${n}: estimated max ${est.max} credits exceeds safety cap max_credits=${cap}; Flow will skip it unless you raise max_credits or shorten duration/resolution.`);
     }
 
+    let optimizedEstMax = est.max;
+    if (type === "video" && (s.resolution ?? "720p") === "720p" && !(s.model ?? "").toLowerCase().includes("veo")) {
+      const draftDuration = Math.min(s.duration ?? 8, 10);
+      const draftEst = estimateSceneCredits({ ...s, duration: draftDuration, resolution: "360p" }).max;
+      if (draftEst < optimizedEstMax) {
+        optimizedEstMax = draftEst;
+        optimizations.push(`Scene ${n}: switch to 360p${(s.duration ?? 8) > 10 ? " and <=10s" : ""} draft (${est.max} -> ${draftEst} credits, saves ${est.max - draftEst}).`);
+      }
+    }
+
     minTotal += est.min;
     maxTotal += est.max;
+    optimizedMaxTotal += optimizedEstMax;
     errors.push(...sceneErrors);
     warnings.push(...sceneWarnings);
 
@@ -252,14 +280,25 @@ export function planCost(input: { scenes: CostPlanSceneInput[]; max_credits?: nu
   if (defaultCap === 0) {
     tips.push("max_credits=0 is active: quote-only dry run — no credits will be spent.");
   }
+  const overBudget = budgetCredits !== undefined && maxTotal > budgetCredits;
+  if (overBudget) {
+    warnings.push(`Estimated max (${maxTotal} credits) exceeds ${plan ? `${plan} plan ` : ""}budget (${budgetCredits} credits).`);
+    tips.push("To stay strictly within your allowance: convert static story beats to 0-credit Nano Banana images, keep video to 1-2 short hero clips, and finish narration/captions/assembly locally with Kokoro + whisper.cpp + FFmpeg (0 credits).");
+  }
+  if (plan === "free") {
+    tips.push("Free plan mode (50 credits/day default): prioritize 0-credit images + local FFmpeg assembly; reserve credits for key moving hero shots.");
+  }
 
   return {
     ok: errors.length === 0,
+    ...(plan ? { plan } : {}),
+    ...(budgetCredits !== undefined ? { budget_credits: budgetCredits, remaining_budget_min: budgetCredits - maxTotal, over_budget: overBudget } : {}),
     total_scenes: input.scenes.length,
     image_scenes: imageScenes,
     video_scenes: videoScenes,
     effective_default_cap: defaultCap,
     estimated_credits: { min: minTotal, max: maxTotal },
+    ...(optimizations.length ? { optimized_max_credits: optimizedMaxTotal, optimizations } : {}),
     note: "Estimates only — flow_generate always verifies Flow's live credit quote before spending.",
     errors,
     warnings,

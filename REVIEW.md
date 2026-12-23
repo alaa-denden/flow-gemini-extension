@@ -2,7 +2,7 @@
 
 ## Standards & Spec Review
 
-- **Scope discipline**: Minimal, targeted additions (`src/doctor.ts`, `scripts/start-mcp.mjs`, `moveFile` helper in `src/platform.ts`, 5 call sites in `src/flow.ts`, 2 tool registrations in `src/index.ts`, Gemini CLI manifest/commands/docs). Zero unnecessary refactors to upstream code.
+- **Scope discipline**: Targeted v0.3.0 additions (`src/ui-probe.ts`, plan-aware optimizer in `src/doctor.ts`, `commands/flow/probe.toml`, `commands/flow/free-short.toml`, `scripts/start-mcp.mjs`, `moveFile` helper in `src/platform.ts`, 5 call sites in `src/flow.ts`, 3 tool registrations in `src/index.ts`, Gemini CLI manifest/commands/docs). Zero unnecessary refactors to upstream code.
 - **License & Attribution**: Original `LICENSE` (ISC, Copyright (c) 2026 GTAI-1) preserved intact; `README.md` explicitly credits `GTAI-1/flow-mcp`.
 - **Security**:
   - Zero API keys, Chrome profiles, or credentials committed.

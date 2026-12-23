@@ -11,7 +11,8 @@
 Upstream `GTAI-1/flow-mcp` is awesome, and this edition focuses on what **Gemini CLI** and **Windows/Linux/macOS** users need right out of the box:
 
 - **Native Gemini CLI Extension**: `gemini-extension.json`, `GEMINI.md` credit-safety playbook, interactive keychain `settings`, and `/flow:*` slash commands.
-- **NEW `flow_cost_plan` MCP tool**: Dry-run credit estimator and storyboard pitfall checker *before* spending a single credit (detects `references + frames` conflicts, `>10s` 720p price jumps, invalid aspect ratios, `max_credits` overflows, and suggests free parallel `flow_agent_images` batches).
+- **NEW `flow_ui_probe` MCP tool (canary)**: Instantly detects Google Flow's live layout (`classic`, `agent-first`, `home`, `signed-out`, or `unknown`), checks visible UI controls *before* 30-second timeouts, and returns a sanitized Markdown snippet ready to paste into a GitHub issue (never reads emails, cookies, prompts, or private URLs).
+- **NEW `flow_cost_plan` MCP tool**: Dry-run credit estimator, plan-aware budget optimizer (`plan: "free" | "pro" | "ultra"` or `budget_credits`), and storyboard pitfall checker *before* spending a single credit (detects `references + frames` conflicts, `>10s` 720p price jumps, invalid aspect ratios, `max_credits` overflows, and suggests 360p drafts / free parallel `flow_agent_images` batches).
 - **NEW `flow_doctor` MCP tool**: Instant local diagnostics for Node >= 22, Chrome path, CDP port, `ffmpeg`/`ffprobe`, `whisper-cli`, Kokoro voice readiness, output folder writability/free GB, and `GEMINI_API_KEY` presence (never prints secrets).
 - **Cross-drive Windows fix (`EXDEV`)**: Safe `moveFile()` helper falls back to copy + unlink when Chrome's temp download folder and `FLOW_MCP_OUTPUT` live on different drives.
 - **Safe stdio bootstrap**: `scripts/start-mcp.mjs` checks dependencies/build cleanly on stderr without corrupting MCP JSON-RPC stdout.
@@ -76,8 +77,10 @@ npm run login
 | Command | What it does |
 | --- | --- |
 | `/flow:doctor` | Check Node, Chrome, CDP port, FFmpeg, whisper.cpp, disk space, and setup steps |
+| `/flow:probe` | Canary-check live Flow UI layout & generate a sanitized selector bug report |
 | `/flow:status` | Check Flow sign-in, open project, plan, credits remaining, and job queue |
 | `/flow:storyboard <topic>` | Draft prompts using `flow_techniques`, validate with `flow_cost_plan`, wait for OK |
+| `/flow:free-short <topic>` | Build a 9:16 Short staying strictly inside a Free plan (50 credits/day) |
 | `/flow:captions <video>` | Transcribe locally, review wording with you, then burn styled captions |
 | `/flow:assemble <project>` | Assemble clips with optional voiceover, music ducking, and `-14 LUFS` loudness |
 | `/flow:techniques [category]` | List built-in camera move and transition prompt presets |
@@ -89,7 +92,8 @@ npm run login
 | Tool | Cost | Purpose |
 | --- | --- | --- |
 | `flow_doctor` | 0 (local) | Full cross-platform readiness check & OS-specific install hints |
-| `flow_cost_plan` | 0 (dry run) | Estimate credit range & catch storyboard pitfalls before queueing |
+| `flow_ui_probe` | 0 (read-only) | Live Flow UI layout canary & sanitized GitHub issue report |
+| `flow_cost_plan` | 0 (dry run) | Credit range estimate, `free/pro/ultra` budget optimizer & pitfall checker |
 
 All upstream `flow-mcp` tools are included (`flow_status`, `flow_generate`, `flow_wait`, `flow_cancel`, `flow_retry`, `flow_assets`, `flow_download`, `flow_agent_images`, `flow_edit`, `flow_extend`, `flow_continue`, `flow_trash`, `flow_character`, `flow_character_edit`, `flow_characters`, `flow_new_project`, `flow_techniques`, `flow_narrate`, `flow_voices`, `flow_assemble`, `flow_transcribe`, `flow_captions`, `flow_presenter`).
 

@@ -11,6 +11,7 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 
 const { moveFile } = await import("../dist/platform.js");
 const { estimateSceneCredits, planCost, runDoctor } = await import("../dist/doctor.js");
+const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -108,6 +109,81 @@ describe("planCost", () => {
     assert.equal(plan.ok, true);
     assert.deepEqual(plan.estimated_credits, { min: 0, max: 0 });
     assert.ok(plan.tips.some((t) => t.includes("quote-only dry run")));
+  });
+
+  test("free plan tier flags over-budget storyboards and suggests credit-saving optimizations", () => {
+    const plan = planCost({
+      plan: "free",
+      scenes: [
+        { type: "video", prompt: "hero 1", duration: 10, resolution: "720p" },
+        { type: "video", prompt: "hero 2", duration: 12, resolution: "720p" },
+      ],
+    });
+    assert.equal(plan.plan, "free");
+    assert.equal(plan.budget_credits, 50);
+    assert.equal(plan.over_budget, true);
+    assert.equal(plan.estimated_credits.max, 72);
+    assert.equal(plan.optimized_max_credits, 20);
+    assert.equal(plan.optimizations.length, 2);
+    assert.ok(plan.warnings.some((w) => w.includes("free plan budget (50 credits)")));
+  });
+});
+
+describe("flow_ui_probe pure helpers", () => {
+  test("sanitizeFlowUrl strips account indices and project UUIDs", () => {
+    assert.deepEqual(
+      sanitizeFlowUrl("https://flow.google.com/u/2/project/123e4567-e89b-12d3-a456-426614174000?hl=en&secret=abc"),
+      { host_kind: "flow.google.com", route_pattern: "/u/<n>/project/<uuid>" },
+    );
+  });
+
+  const baseControls = {
+    prompt_box: false,
+    agent_toggle: false,
+    agent_instructions: false,
+    settings_trigger: false,
+    start_generation: false,
+    new_project_button: false,
+    projects_tab: false,
+    create_collection: false,
+    toggle_library: false,
+    download_button: false,
+    slash_commands_hint: false,
+    sign_in_button: false,
+  };
+
+  test("classifies classic, agent-first, signed-out, and unknown layouts cleanly", () => {
+    const classic = classifyFlowLayout({
+      url: "https://flow.google.com/project/123e4567-e89b-12d3-a456-426614174000",
+      lang: "en",
+      controls: { ...baseControls, prompt_box: true, agent_toggle: true, settings_trigger: true },
+    });
+    assert.equal(classic.layout, "classic");
+    assert.equal(classic.in_project, true);
+    assert.match(classic.issue_report_markdown, /123e4567/.test(classic.issue_report_markdown) ? /NEVER_MATCH/ : /<uuid>/);
+
+    const agentFirst = classifyFlowLayout({
+      url: "https://flow.google.com/project/123e4567-e89b-12d3-a456-426614174000",
+      lang: "fr",
+      controls: { ...baseControls, prompt_box: true, slash_commands_hint: true },
+    });
+    assert.equal(agentFirst.layout, "agent-first");
+    assert.ok(agentFirst.warnings.some((w) => w.includes("English")));
+
+    const signedOut = classifyFlowLayout({
+      url: "https://accounts.google.com/signin/v2/identifier",
+      lang: "en",
+      controls: { ...baseControls, sign_in_button: true },
+    });
+    assert.equal(signedOut.layout, "signed-out");
+
+    const unknown = classifyFlowLayout({
+      url: "https://flow.google.com/project/123e4567-e89b-12d3-a456-426614174000",
+      lang: "en",
+      controls: { ...baseControls },
+    });
+    assert.equal(unknown.layout, "unknown");
+    assert.ok(unknown.warnings.some((w) => w.includes("Unrecognized Flow layout")));
   });
 });
 

@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { LocalCore, costPlanHere, doctorHere, shapes, type Core } from "./core.js";
+import { LocalCore, costPlanHere, doctorHere, shapes, uiProbeHere, type Core } from "./core.js";
 import { PLAYBOOK } from "./playbook.js";
 import { RemoteCore } from "./remote.js";
 import { PORT, startServer } from "./server.js";
@@ -12,7 +12,7 @@ const role = await startServer(local);
 const core: Core = role === "client" ? new RemoteCore() : local;
 const studio = role === "none" ? undefined : `http://127.0.0.1:${PORT}`;
 
-const server = new McpServer({ name: "flow-mcp", version: "0.2.0" });
+const server = new McpServer({ name: "flow-mcp", version: "0.3.0" });
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 const reply = async (work: Promise<unknown>, extra: object = {}): Promise<ToolResult> => {
@@ -106,6 +106,18 @@ server.registerTool(
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   (args) => reply(costPlanHere(args)),
+);
+
+server.registerTool(
+  "flow_ui_probe",
+  {
+    title: "Probe live Google Flow UI layout",
+    description:
+      "Read-only canary that inspects the open Flow tab to detect layout (classic, agent-first, home, signed-out, unknown), verify visible controls, flag UI drift before 30s timeouts, and return a sanitized GitHub issue Markdown report (never reads emails, cookies, prompts, or private URLs). Spends 0 credits.",
+    inputSchema: shapes.ui_probe,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+  },
+  () => reply(patient("flow_ui_probe", uiProbeHere())),
 );
 
 server.registerTool(

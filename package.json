@@ -1,6 +1,6 @@
 {
   "name": "flow-gemini-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gemini CLI Extension & local MCP server for Google Flow — credit-safe cost planning, Windows-verified diagnostics, narration, captions, and FFmpeg assembly.",
   "main": "index.js",
   "scripts": {

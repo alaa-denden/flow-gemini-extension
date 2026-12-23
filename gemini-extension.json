@@ -1,6 +1,6 @@
 {
   "name": "flow-gemini",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Drive Google Flow from Gemini CLI using your Google AI account credits, with credit-safe cost planning, local FFmpeg/whisper diagnostics, narration, captions, and Windows-verified tooling.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

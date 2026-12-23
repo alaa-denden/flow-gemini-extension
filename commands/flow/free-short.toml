@@ -1,0 +1,17 @@
+description = "Plan a complete vertical Short designed to fit cleanly inside a Free Flow plan (50 credits/day) using free images and local FFmpeg/Kokoro/whisper tools."
+
+prompt = """
+Design a complete 9:16 vertical Short for: {{args}}
+
+Goal: maximum quality strictly inside a legitimate **free** Google Flow plan (50 daily credits, zero paywall bypass).
+
+Steps:
+1. Call `flow_doctor` to verify FFmpeg, Chrome, and optional whisper-cli/Kokoro availability.
+2. Call `flow_techniques` to pick clean camera move IDs.
+3. Build a hybrid storyboard:
+   - Use **0-credit images** (`type: "image"`, `aspect_ratio: "9:16"`) for most story beats (batch via `flow_agent_images` when 4+ images).
+   - Use at most **1–2 short video hero clips** (`360p` draft or `<= 8s` `720p`) so total credits stay <= 50.
+   - Pair with free local Kokoro narration (`flow_narrate`), local captions (`flow_transcribe` -> review -> `flow_captions`), and FFmpeg assembly (`flow_assemble`, `loudness: -14`).
+4. Call `flow_cost_plan` with `plan: "free"` BEFORE calling `flow_generate`.
+5. Show the budget breakdown, optimizations, and wait for user approval before spending any credits.
+"""
