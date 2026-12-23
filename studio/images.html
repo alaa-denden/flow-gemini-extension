@@ -64,8 +64,6 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
   .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
   .dot.bad { background: var(--bad); }
-  .dot.busy { background: var(--amber); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity: 0.4; } }
 
   main {
     display: grid;
@@ -121,6 +119,7 @@
     background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
   .seg button.on { background: #E2E8F0; color: #0B0E14; }
+  .seg button:disabled { cursor: not-allowed; opacity: 0.4; }
 
   .refs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
   .ref-chip {
@@ -137,7 +136,7 @@
   .ref-chip button:hover { color: var(--bad); }
 
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     border: 1px solid var(--border); border-radius: 10px;
     background: var(--card); color: var(--text);
     padding: 9px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
@@ -154,6 +153,7 @@
   .btn.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
   .btn.danger { border-color: rgba(248, 113, 113, 0.45); color: var(--bad); }
   .btn.chip { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+  .btn.active-tool { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
 
   .note {
     margin-top: 10px; padding: 9px 12px; border-radius: 9px;
@@ -211,16 +211,78 @@
   .img-card:hover .hover-acts { opacity: 1; }
   .empty { color: var(--muted); font-size: 13.5px; padding: 28px 12px; text-align: center; }
 
+  /* Circle-to-Edit Modal */
   dialog {
-    margin: auto; max-width: 920px; width: calc(100vw - 32px);
+    margin: auto; max-width: 1220px; width: calc(100vw - 28px); max-height: calc(100vh - 28px);
     background: var(--panel); color: var(--text);
     border: 1px solid var(--border-strong); border-radius: 16px;
-    padding: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    padding: 18px; box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78);
+    overflow: auto;
   }
-  dialog::backdrop { background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
-  .dlg-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 780px) { .dlg-grid { grid-template-columns: 1fr; } }
-  .dlg-grid img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: var(--bg); }
+  dialog::backdrop { background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px); }
+  .dlg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .dlg-head h3 { font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .dlg-head h3 span.badge {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-strong);
+    font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .dlg-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 920px) { .dlg-grid { grid-template-columns: 1fr; } }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-bottom: 10px; padding: 8px 10px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--border);
+  }
+  .swatches { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform .12s, border-color .12s;
+  }
+  .swatch.on { border-color: #FFFFFF; transform: scale(1.16); box-shadow: 0 0 10px rgba(255,255,255,0.35); }
+
+  .canvas-stage {
+    position: relative; width: 100%; background: #07090D; border-radius: 12px;
+    border: 1px solid var(--border); overflow: hidden;
+    display: flex; align-items: center; justify-content: center; min-height: 300px;
+  }
+  #annoCanvas {
+    display: block; max-width: 100%; max-height: 66vh;
+    cursor: crosshair; touch-action: none;
+  }
+  .zone-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 290px; overflow-y: auto; padding-right: 2px;
+  }
+  .zone-item {
+    border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .zone-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; font-weight: 700;
+  }
+  .zone-tag {
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .zone-num {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #0B0E14;
+  }
+  .zone-pos { font-size: 11px; color: var(--muted); font-weight: 500; font-family: var(--mono); }
+  .zone-item input[type="text"] {
+    padding: 7px 10px; font-size: 13px; border-radius: 8px;
+  }
+  .prompt-preview {
+    margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: #070A10; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11.5px; color: #CBD5E1;
+    max-height: 110px; overflow-y: auto; white-space: pre-wrap;
+  }
   .dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
   #toast {
@@ -338,28 +400,61 @@
       <button type="button" class="btn small" id="galRefresh">↻ Refresh</button>
       <button type="button" class="btn small danger" id="galTrash">Move folder to Recycle Bin</button>
     </div>
-    <div class="grid-gal" id="galGrid"><div class="empty">Generated images will appear here. Click any image to inspect, edit with a prompt, or reuse as a reference.</div></div>
+    <div class="grid-gal" id="galGrid"><div class="empty">Generated images will appear here. Click any image to draw color-coded circles & edit multiple objects in one shot!</div></div>
   </section>
 </main>
 
+<!-- CIRCLE-TO-EDIT MULTI-ZONE ANNOTATION MODAL -->
 <dialog id="imgDlg">
+  <div class="dlg-head">
+    <h3>
+      <span id="dlgTitle">Edit image</span>
+      <span class="badge">Circle-to-Edit</span>
+    </h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn small" id="dlgDownload" download>↓ Download</a>
+      <button type="button" class="btn small" id="dlgUseRef">+ Use as Ref</button>
+      <button type="button" class="btn small danger" id="dlgDelete">Trash</button>
+      <button type="button" class="btn small" id="dlgClose">✕</button>
+    </div>
+  </div>
+
   <div class="dlg-grid">
-    <img id="dlgImg" src="" alt="" />
     <div>
-      <h3 id="dlgTitle" style="font-size:16px;word-break:break-all;margin-bottom:6px"></h3>
-      <p id="dlgPath" style="font-size:12px;color:var(--muted);word-break:break-all;margin-bottom:12px"></p>
-
-      <label class="lbl" for="dlgEditPrompt">Edit / iterate this image (via Nano Banana 3)</label>
-      <textarea id="dlgEditPrompt" style="min-height:92px" placeholder="e.g. Keep the exact subject and composition, change the background to a sunset Tokyo street with warm bokeh lights"></textarea>
-      <p class="note" style="margin-top:6px">Google Flow uses Nano Banana 3 (not DALL-E 3). Clicking <b>Apply edit</b> attaches this image as Reference #1 and queues a new edit (0 credits).</p>
-
-      <div class="dlg-actions">
-        <button type="button" class="btn" id="dlgApplyEdit" style="border-color:var(--cyan);color:var(--cyan)">✎ Apply edit (0 cr)</button>
-        <button type="button" class="btn" id="dlgUseRef">+ Use as reference</button>
-        <a class="btn" id="dlgDownload" download>↓ Download</a>
-        <button type="button" class="btn danger" id="dlgDelete">Trash</button>
-        <button type="button" class="btn" id="dlgClose">Close</button>
+      <div class="toolbar">
+        <button type="button" class="btn small active-tool" data-tool="circle">◯ Circle</button>
+        <button type="button" class="btn small" data-tool="pen">✎ Freehand Pen</button>
+        <button type="button" class="btn small" data-tool="box">▭ Box</button>
+        <div class="swatches" id="swatches"></div>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button type="button" class="btn small" id="undoZone">↶ Undo</button>
+          <button type="button" class="btn small danger" id="clearZones">Clear</button>
+        </div>
       </div>
+      <div class="canvas-stage">
+        <canvas id="annoCanvas"></canvas>
+      </div>
+      <p id="dlgPath" style="font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:8px;font-family:var(--mono)"></p>
+    </div>
+
+    <div>
+      <label class="lbl" style="margin-top:0">
+        <span>Marked Zones (color-detected)</span>
+        <span id="zoneCount" style="color:var(--cyan);font-family:var(--mono)">0 zones</span>
+      </label>
+      <div class="zone-list" id="zoneList">
+        <div class="note" style="margin-top:0">Draw a circle, box, or pen loop around any object on the image (e.g. table, lamp, sky). Each color gets its own note automatically so you can edit multiple objects in <b>one single generation</b>.</div>
+      </div>
+
+      <label class="lbl" for="globalEdit">Extra / global edit note (optional)</label>
+      <input type="text" id="globalEdit" placeholder="e.g. keep warm golden hour lighting everywhere" />
+
+      <label class="lbl">Generated Nano Banana 3 Prompt Preview</label>
+      <div class="prompt-preview" id="promptPreview">Draw zones or write an edit note to build the prompt automatically.</div>
+
+      <p class="note">Sends <b>2 references</b> in one shot: Ref #1 = clean original image, Ref #2 = color-coded guide. Nano Banana 3 applies all edits and removes all drawn circles/numbers (<b>0 credits</b>).</p>
+
+      <button type="button" class="btn primary" id="dlgApplyEdit">Apply All Edits (0 credits)</button>
     </div>
   </div>
 </dialog>
@@ -387,6 +482,18 @@ const SHAPES = [
 ];
 const CLASSIC = new Set(["16:9", "9:16", "4:3", "3:4", "1:1"]);
 
+// Vivid, visually distinct colors that Nano Banana 3 reads reliably without confusion.
+const ZONE_COLORS = [
+  { name: "BLUE", hex: "#38BDF8" },
+  { name: "ORANGE", hex: "#F97316" },
+  { name: "GREEN", hex: "#22C55E" },
+  { name: "MAGENTA", hex: "#EC4899" },
+  { name: "YELLOW", hex: "#FACC15" },
+  { name: "RED", hex: "#EF4444" },
+  { name: "PURPLE", hex: "#A855F7" },
+  { name: "CYAN", hex: "#2DD4BF" },
+];
+
 const state = Object.assign({
   mode: "single",
   prompt: "",
@@ -403,12 +510,23 @@ const save = () => localStorage.setItem("flow-images-studio-v1", JSON.stringify(
 
 let CAST = [], GAL = [], JOBS = [], activeImg = null, pollTimer = null;
 
+// Annotation canvas state
+let tool = "circle";
+let colorIdx = 0;
+let autoAdvanceColor = true;
+let zones = []; // { id, colorName, colorHex, kind, points/bounds, pos, note }
+let drawing = false;
+let draft = null;
+let loadedImg = null;
+const canvas = $("#annoCanvas");
+const ctx = canvas.getContext("2d");
+
 function toast(msg, bad = false) {
   const t = $("#toast");
   t.textContent = msg;
   t.className = `show${bad ? " bad" : ""}`;
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => (t.className = ""), 3400);
+  toast._t = setTimeout(() => (t.className = ""), 3600);
 }
 
 async function api(method, body = {}) {
@@ -460,7 +578,7 @@ function renderComposer() {
     $("#goBtn").textContent = n ? `Generate ${n} Batch Images (0 credits)` : "Add prompts to generate";
     $("#goBtn").disabled = n === 0;
     $("#compatNote").className = "note";
-    $("#compatNote").textContent = "Bulk Batch uses Flow's parallel Agent mode (0 credits) — renders up to 50 images in parallel and downloads them as one ZIP. References attached below are passed once to the agent.";
+    $("#compatNote").textContent = "Bulk Batch uses Flow's parallel Agent mode (0 credits) — renders up to 50 images in parallel and downloads them as one ZIP.";
   } else {
     $("#promptLabel").textContent = "Prompt";
     $("#promptCount").textContent = "";
@@ -537,27 +655,304 @@ function renderGallery() {
   `).join("");
 }
 
+/* ---------- Circle-to-Edit Engine ---------- */
+function renderSwatches() {
+  $("#swatches").innerHTML = ZONE_COLORS.map((c, i) => `
+    <button type="button" class="swatch ${i === colorIdx ? "on" : ""}" data-cidx="${i}" style="background:${c.hex}" title="${c.name}"></button>
+  `).join("");
+}
+
+function positionLabel(minX, minY, maxX, maxY, w, h) {
+  const cx = (minX + maxX) / 2 / w;
+  const cy = (minY + maxY) / 2 / h;
+  const vy = cy < 0.34 ? "top" : cy > 0.66 ? "bottom" : "middle";
+  const hx = cx < 0.34 ? "left" : cx > 0.66 ? "right" : "center";
+  return vy === "middle" && hx === "center" ? "center" : `${vy}-${hx}`;
+}
+
+function drawShapeOnCtx(targetCtx, item, strokeWidth, badgeScale = 1) {
+  targetCtx.save();
+  targetCtx.strokeStyle = item.colorHex;
+  targetCtx.lineWidth = strokeWidth;
+  targetCtx.lineCap = "round";
+  targetCtx.lineJoin = "round";
+  targetCtx.shadowColor = "rgba(0,0,0,0.7)";
+  targetCtx.shadowBlur = strokeWidth * 1.4;
+
+  let bx = 0, by = 0;
+  if (item.kind === "circle") {
+    const cx = (item.x1 + item.x2) / 2;
+    const cy = (item.y1 + item.y2) / 2;
+    const rx = Math.max(8, Math.abs(item.x2 - item.x1) / 2);
+    const ry = Math.max(8, Math.abs(item.y2 - item.y1) / 2);
+    targetCtx.beginPath();
+    targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    targetCtx.stroke();
+    bx = cx - rx * 0.72;
+    by = cy - ry * 0.72;
+  } else if (item.kind === "box") {
+    const x = Math.min(item.x1, item.x2);
+    const y = Math.min(item.y1, item.y2);
+    const w = Math.abs(item.x2 - item.x1);
+    const h = Math.abs(item.y2 - item.y1);
+    targetCtx.strokeRect(x, y, w, h);
+    bx = x;
+    by = y;
+  } else if (item.kind === "pen" && item.points?.length > 1) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(item.points[0].x, item.points[0].y);
+    for (let i = 1; i < item.points.length; i++) targetCtx.lineTo(item.points[i].x, item.points[i].y);
+    targetCtx.stroke();
+    bx = item.points[0].x;
+    by = item.points[0].y;
+  }
+
+  if (item.id !== undefined) {
+    const r = Math.max(12, 13 * badgeScale);
+    targetCtx.shadowBlur = 4;
+    targetCtx.fillStyle = item.colorHex;
+    targetCtx.beginPath();
+    targetCtx.arc(bx, by, r, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.strokeStyle = "#0B0E14";
+    targetCtx.lineWidth = Math.max(2, strokeWidth * 0.45);
+    targetCtx.stroke();
+    targetCtx.fillStyle = "#0B0E14";
+    targetCtx.font = `800 ${Math.round(r * 1.2)}px Segoe UI, system-ui, sans-serif`;
+    targetCtx.textAlign = "center";
+    targetCtx.textBaseline = "middle";
+    targetCtx.fillText(String(item.id), bx, by + 0.5);
+  }
+  targetCtx.restore();
+}
+
+function redrawCanvas() {
+  if (!loadedImg) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
+  const sw = Math.max(4, Math.round(Math.max(canvas.width, canvas.height) * 0.0055));
+  const bs = Math.max(1, Math.max(canvas.width, canvas.height) / 900);
+  for (const z of zones) drawShapeOnCtx(ctx, z, sw, bs);
+  if (draft) drawShapeOnCtx(ctx, draft, sw, bs);
+}
+
+function canvasPt(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+    y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+  };
+}
+
+function boundsOf(item) {
+  if (item.kind === "pen") {
+    const xs = item.points.map((p) => p.x);
+    const ys = item.points.map((p) => p.y);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  return [Math.min(item.x1, item.x2), Math.min(item.y1, item.y2), Math.max(item.x1, item.x2), Math.max(item.y1, item.y2)];
+}
+
+function buildCombinedPrompt() {
+  const extra = $("#globalEdit").value.trim();
+  const filled = zones.filter((z) => z.note.trim());
+  if (!filled.length && !extra) return "";
+  if (!filled.length) {
+    return `Edit the attached image: keep the exact subject, lighting, and composition, and ${extra}.`;
+  }
+  const lines = [
+    "Edit the clean original image (Reference 1) using the color-coded annotated guide (Reference 2) as exact location markers.",
+    "Apply ONLY the requested changes inside each marked colored zone and REMOVE all drawn circles, boxes, lines, colors, and numbers from the final image. Keep everything outside the marked zones unchanged (same lighting, perspective, camera, faces, and composition).",
+    "",
+    "Requested edits:",
+    ...filled.map((z) => `${z.id}. [${z.colorName} mark #${z.id}, ${z.pos}]: ${z.note.trim()}`),
+  ];
+  if (extra) lines.push("", `Global adjustment: ${extra}`);
+  return lines.join("\n");
+}
+
+function renderZones(focusId = null) {
+  $("#zoneCount").textContent = `${zones.length} zone${zones.length === 1 ? "" : "s"}`;
+  if (!zones.length) {
+    $("#zoneList").innerHTML = `<div class="note" style="margin-top:0">Draw a circle, box, or pen loop around any object on the image (e.g. table, lamp, sky). Each color gets its own note automatically so you can edit multiple objects in <b>one single generation</b>.</div>`;
+  } else {
+    $("#zoneList").innerHTML = zones.map((z) => `
+      <div class="zone-item" style="border-color:${z.colorHex}55">
+        <div class="zone-head">
+          <span class="zone-tag">
+            <span class="zone-num" style="background:${z.colorHex}">${z.id}</span>
+            <span style="color:${z.colorHex}">${z.colorName}</span>
+            <span class="zone-pos">${z.pos}</span>
+          </span>
+          <button type="button" class="btn small danger" data-delzone="${z.id}" style="padding:2px 7px;font-size:11px">×</button>
+        </div>
+        <input type="text" data-znote="${z.id}" value="${esc(z.note)}" placeholder="What should change inside this ${z.colorName.toLowerCase()} mark?" />
+      </div>
+    `).join("");
+  }
+  const preview = buildCombinedPrompt();
+  $("#promptPreview").textContent = preview || "Draw zones or write an edit note to build the prompt automatically.";
+  $("#dlgApplyEdit").disabled = !preview;
+  $("#dlgApplyEdit").textContent = zones.length ? `Apply ${zones.filter((z) => z.note.trim()).length || zones.length} Zone Edit(s) in 1 Shot (0 cr)` : "Apply Edit (0 credits)";
+  if (focusId !== null) {
+    const inp = document.querySelector(`input[data-znote="${focusId}"]`);
+    if (inp) inp.focus();
+  }
+}
+
 function openImageModal(img) {
   activeImg = img;
-  $("#dlgImg").src = mediaUrl(img.path);
+  zones = [];
+  draft = null;
+  drawing = false;
+  colorIdx = 0;
+  $("#globalEdit").value = "";
   $("#dlgTitle").textContent = img.name;
   $("#dlgPath").textContent = img.path;
   $("#dlgDownload").href = mediaUrl(img.path);
   $("#dlgDownload").download = img.name;
-  $("#dlgEditPrompt").value = "";
+  renderSwatches();
+  renderZones();
+
+  const imageEl = new Image();
+  imageEl.crossOrigin = "anonymous";
+  imageEl.onload = () => {
+    loadedImg = imageEl;
+    canvas.width = imageEl.naturalWidth || 1024;
+    canvas.height = imageEl.naturalHeight || 1024;
+    redrawCanvas();
+  };
+  imageEl.onerror = () => toast("Could not load image into canvas.", true);
+  imageEl.src = mediaUrl(img.path);
   $("#imgDlg").showModal();
 }
 
-function startEditFrom(img, customInstruction = "") {
-  state.mode = "single";
-  state.refs = [{ path: img.path, label: img.name }];
-  state.editingLabel = img.name;
-  state.prompt = customInstruction || `Edit the attached image: keep the exact subject and style, and `;
-  save(); renderComposer();
-  $("#prompt").focus();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+canvas.addEventListener("pointerdown", (e) => {
+  if (!loadedImg) return;
+  canvas.setPointerCapture(e.pointerId);
+  drawing = true;
+  const p = canvasPt(e);
+  const c = ZONE_COLORS[colorIdx];
+  draft = tool === "pen"
+    ? { kind: "pen", colorName: c.name, colorHex: c.hex, points: [p] }
+    : { kind: tool, colorName: c.name, colorHex: c.hex, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+  redrawCanvas();
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!drawing || !draft) return;
+  const p = canvasPt(e);
+  if (draft.kind === "pen") draft.points.push(p);
+  else { draft.x2 = p.x; draft.y2 = p.y; }
+  redrawCanvas();
+});
+canvas.addEventListener("pointerup", () => {
+  if (!drawing || !draft) return;
+  drawing = false;
+  const [minX, minY, maxX, maxY] = boundsOf(draft);
+  const tiny = Math.hypot(maxX - minX, maxY - minY) < Math.max(18, canvas.width * 0.015);
+  if (tiny) { draft = null; redrawCanvas(); return; }
+  const id = zones.length ? Math.max(...zones.map((z) => z.id)) + 1 : 1;
+  const pos = positionLabel(minX, minY, maxX, maxY, canvas.width, canvas.height);
+  zones.push({ ...draft, id, pos, note: "" });
+  draft = null;
+  if (autoAdvanceColor) colorIdx = (colorIdx + 1) % ZONE_COLORS.length;
+  renderSwatches();
+  redrawCanvas();
+  renderZones(id);
+});
+
+$("#swatches").onclick = (e) => {
+  const b = e.target.closest("button[data-cidx]"); if (!b) return;
+  colorIdx = +b.dataset.cidx;
+  autoAdvanceColor = false;
+  renderSwatches();
+};
+document.querySelectorAll("[data-tool]").forEach((b) => {
+  b.onclick = () => {
+    tool = b.dataset.tool;
+    document.querySelectorAll("[data-tool]").forEach((x) => x.classList.toggle("active-tool", x === b));
+  };
+});
+$("#undoZone").onclick = () => { zones.pop(); redrawCanvas(); renderZones(); };
+$("#clearZones").onclick = () => { zones = []; colorIdx = 0; autoAdvanceColor = true; renderSwatches(); redrawCanvas(); renderZones(); };
+function refreshPromptAndButton() {
+  const preview = buildCombinedPrompt();
+  const filledCount = zones.filter((z) => z.note.trim()).length;
+  $("#promptPreview").textContent = preview || "Draw zones or write an edit note to build the prompt automatically.";
+  $("#dlgApplyEdit").disabled = !preview;
+  $("#dlgApplyEdit").textContent = filledCount
+    ? `Apply ${filledCount} Zone Edit${filledCount > 1 ? "s" : ""} in 1 Shot (0 cr)`
+    : zones.length
+      ? `Add a note for your ${zones.length} zone${zones.length > 1 ? "s" : ""}`
+      : "Apply Edit (0 credits)";
+}
+$("#zoneList").addEventListener("input", (e) => {
+  const id = e.target.dataset.znote; if (!id) return;
+  const z = zones.find((x) => String(x.id) === id);
+  if (z) z.note = e.target.value;
+  refreshPromptAndButton();
+});
+$("#zoneList").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-delzone]"); if (!b) return;
+  zones = zones.filter((x) => String(x.id) !== b.dataset.delzone).map((z, i) => ({ ...z, id: i + 1 }));
+  redrawCanvas(); renderZones();
+});
+$("#globalEdit").addEventListener("input", refreshPromptAndButton);
+
+async function uploadAnnotatedCanvas(baseName) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Failed to export annotated canvas.");
+  const guideName = `${baseName.replace(/\.[^.]+$/, "")}-annotated.png`;
+  const res = await fetch(`/api/upload?name=${encodeURIComponent(guideName)}`, {
+    method: "POST",
+    headers: { "x-flow-token": TOKEN },
+    body: blob,
+  });
+  const out = await res.json();
+  if (!res.ok) throw new Error(out.error || "Annotated upload failed.");
+  return out.path;
 }
 
+$("#dlgApplyEdit").onclick = async () => {
+  if (!activeImg) return;
+  const prompt = buildCombinedPrompt();
+  if (!prompt) { toast("Draw a zone and add a note first.", true); return; }
+  const btn = $("#dlgApplyEdit");
+  btn.disabled = true;
+  btn.textContent = "Uploading guide & queueing…";
+  try {
+    const refs = [activeImg.path];
+    if (zones.some((z) => z.note.trim())) {
+      const guidePath = await uploadAnnotatedCanvas(activeImg.name);
+      refs.push(guidePath);
+    }
+    const project = state.project.trim() || "Images";
+    await api("generate", {
+      project,
+      scenes: [{
+        prompt,
+        type: "image",
+        aspect_ratio: state.aspect,
+        variants: state.variants,
+        download_quality: state.quality,
+        max_credits: 0,
+        ...(state.model ? { model: state.model } : {}),
+        reference_images: refs,
+      }],
+    });
+    toast(`Queued multi-zone edit (${refs.length} ref${refs.length > 1 ? "s" : ""}, 0 credits)!`);
+    $("#imgDlg").close();
+    poll();
+    loadGallery(project.replace(/[^\w.-]+/g, "_"));
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    renderZones();
+  }
+};
+
+/* ---------- Queue & Events ---------- */
 function renderJobs() {
   const active = JOBS.filter((j) => j.status === "queued" || j.status === "running").length;
   $("#qSummary").textContent = active ? `${active} running` : JOBS.length ? `${JOBS.length} recent` : "idle";
@@ -602,7 +997,6 @@ async function poll() {
   }
 }
 
-/* Events */
 $("#modeSwitch").onclick = (e) => {
   const b = e.target.closest("button[data-mode]"); if (!b) return;
   state.mode = b.dataset.mode; save(); renderComposer();
@@ -611,7 +1005,7 @@ $("#prompt").oninput = (e) => { state.prompt = e.target.value; save(); renderCom
 $("#model").onchange = (e) => { state.model = e.target.value; save(); renderComposer(); };
 $("#aspect").onchange = (e) => { state.aspect = e.target.value; save(); renderComposer(); };
 $("#project").oninput = (e) => { state.project = e.target.value; save(); };
-$("#variantsSeg").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; state.variants = +b.dataset.v; save(); renderComposer(); };
+$("#variantsSeg").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; state.variants = +b.dataset.v; save(); renderComposer(); };
 $("#qualitySeg").onclick = (e) => { const b = e.target.closest("button[data-q]"); if (!b) return; state.quality = b.dataset.q; save(); renderComposer(); };
 $("#clearEdit").onclick = () => { state.editingLabel = ""; state.refs = []; save(); renderComposer(); };
 
@@ -712,7 +1106,7 @@ $("#galGrid").onclick = (e) => {
   const proj = GAL.find((p) => p.name === $("#galProject").value);
   const imgs = (proj?.files || []).filter((f) => f.kind === "image");
   const qe = e.target.closest("button[data-quickedit]");
-  if (qe) { e.stopPropagation(); return startEditFrom(imgs[+qe.dataset.quickedit]); }
+  if (qe) { e.stopPropagation(); return openImageModal(imgs[+qe.dataset.quickedit]); }
   const qr = e.target.closest("button[data-quickref]");
   if (qr) { e.stopPropagation(); const im = imgs[+qr.dataset.quickref]; addRef({ path: im.path, label: im.name }); toast(`Added reference: ${im.name}`); return; }
   const card = e.target.closest(".img-card");
@@ -721,16 +1115,6 @@ $("#galGrid").onclick = (e) => {
 
 $("#dlgClose").onclick = () => $("#imgDlg").close();
 $("#dlgUseRef").onclick = () => { if (!activeImg) return; addRef({ path: activeImg.path, label: activeImg.name }); $("#imgDlg").close(); toast(`Added reference: ${activeImg.name}`); };
-$("#dlgApplyEdit").onclick = async () => {
-  if (!activeImg) return;
-  const note = $("#dlgEditPrompt").value.trim();
-  $("#imgDlg").close();
-  startEditFrom(activeImg, note ? `Edit the attached image: ${note}` : "");
-  if (note) {
-    // Queue immediately when user supplied an explicit edit instruction.
-    await $("#goBtn").onclick();
-  }
-};
 $("#dlgDelete").onclick = async () => {
   if (!activeImg || !confirm(`Move "${activeImg.name}" to Recycle Bin / Trash?`)) return;
   try { await api("discard", { path: activeImg.path }); $("#imgDlg").close(); toast("Moved to bin."); loadGallery(); } catch (err) { toast(err.message, true); }

@@ -2,6 +2,11 @@
 
 All notable changes to **`flow-gemini-extension`** are documented here. Built on top of [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) (ISC License).
 
+## [Unreleased]
+### Added
+- Dedicated **Images Studio** page (`/images`) separated from Film Studio, with `Model`, 14 formats, `Count (1–4)`, `1K`/`2K` quality, **Bulk Batch (up to 50 parallel images)**, reusable **Character creation/chips**, and reference uploads.
+- **Circle-to-Edit** multi-zone color-coded visual annotation editor: draw circles, boxes, or freehand pen loops in distinct auto-rotating colors, attach a note to each zone, and submit **clean original + color-coded guide** in a single 0-credit Nano Banana 3 edit pass.
+
 ## [0.3.0] - 2026-12-23
 ### Added
 - `flow_ui_probe` read-only Flow UI canary (`src/ui-probe.ts`) detecting `classic`, `agent-first`, `home`, `signed-out`, and `unknown` layouts and producing a sanitized GitHub issue report.

@@ -39,6 +39,8 @@ Google Flow changes its web UI frequently, breaking browser-based tools with sil
 
 | Capability | Upstream `flow-mcp` | `flow-gemini-extension` |
 | --- | :---: | :---: |
+| Dedicated **Images Studio** (`/images`) with bulk batch (up to 50), characters & `1K`/`2K` | — | Yes |
+| **Circle-to-Edit** multi-zone color-coded canvas annotations (edit N objects in 1 shot!) | — | Yes |
 | Native `gemini-extension.json` + `GEMINI.md` + keychain settings | — | Yes |
 | Built-in Gemini CLI `/flow:*` slash commands | — | **8 commands** |
 | `flow_ui_probe` live UI layout canary + sanitized issue report | — | Yes |
