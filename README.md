@@ -40,7 +40,7 @@ Upstream `GTAI-1/flow-mcp` is awesome, and this edition focuses on what **Gemini
 ### 1. Clone, build, and link into Gemini CLI
 
 ```bash
-git clone https://github.com/<your-username>/flow-gemini-extension.git
+git clone https://github.com/Rvigoo/flow-gemini-extension.git
 cd flow-gemini-extension
 npm run setup
 gemini extensions link .
@@ -53,7 +53,7 @@ gemini extensions link .
 Or install via Gemini CLI directly, then build once inside the installed folder:
 
 ```bash
-gemini extensions install https://github.com/<your-username>/flow-gemini-extension
+gemini extensions install https://github.com/Rvigoo/flow-gemini-extension
 ```
 
 ### 2. Run diagnostics & sign in once
