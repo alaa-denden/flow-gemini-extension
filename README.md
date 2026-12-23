@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/tests-41%2F41_passing-34D399?style=flat-square" alt="Tests 41/41 passing" />
   <img src="https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-64748B?style=flat-square" alt="Cross-platform" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-F59E0B?style=flat-square" alt="License ISC" /></a>
+  <a href="https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86"><img src="https://img.shields.io/badge/YouTube-%40%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube @علاء_الدين_دندن" /></a>
 </p>
 
 <p>
@@ -188,6 +189,14 @@ npm run build
 npm test
 gemini extensions validate .
 ```
+
+## Maintainer & Channel
+
+- **Creator / Maintainer:** **علاء الدين دندن** (`Rvigoo` / `rvigo dev`)
+- **YouTube:** [youtube.com/@علاء_الدين_دندن](https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86)
+- **GitHub:** [github.com/Rvigoo](https://github.com/Rvigoo)
+
+> Follow on YouTube for demos, tutorials, and updates · Suivez la chaîne pour les démos et tutos · تابع القناة للشروحات والتحديثات.
 
 ## Attribution & License
 

@@ -23,7 +23,15 @@
     "whisper",
     "captions"
   ],
-  "author": "",
+  "author": "علاء الدين دندن (Rvigoo) <https://github.com/Rvigoo>",
+  "homepage": "https://github.com/Rvigoo/flow-gemini-extension#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rvigoo/flow-gemini-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rvigoo/flow-gemini-extension/issues"
+  },
   "license": "ISC",
   "type": "module",
   "bin": {

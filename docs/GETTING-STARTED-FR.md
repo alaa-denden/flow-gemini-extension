@@ -105,3 +105,11 @@ gemini extensions config flow-gemini
 | Erreur `EXDEV` entre deux disques Windows | Corrigé nativement par `moveFile()` depuis la `v0.2.0`. |
 
 Pour plus de détails, consulte la [FAQ](FAQ.md) et le [guide Plan Gratuit](FREE-PLAN-PLAYBOOK.md).
+
+---
+
+## Chaîne YouTube & Auteur
+
+- **Mainteneur :** **علاء الدين دندن** (`Rvigoo` / `rvigo dev`)
+- **YouTube :** [@علاء_الدين_دندن](https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86)
+- **GitHub :** [github.com/Rvigoo](https://github.com/Rvigoo)
