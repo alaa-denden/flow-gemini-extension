@@ -1111,12 +1111,23 @@ $("#roll").onclick = async () => {
 };
 
 /* ---------- monitor + gallery ---------- */
+// Keep standalone Images Studio folders/jobs completely separated from Film Studio (Cast, Frames, Shots, etc.).
+const isImagesStudioName = (name) => {
+  const n = String(name || "").split(/[\\/]/).pop();
+  if (!n) return false;
+  if (/^(Images|QuickImages)(-|_|$)/i.test(n)) return true;
+  try {
+    const saved = JSON.parse(localStorage.getItem("flow-images-studio-folders") || "[]");
+    return Array.isArray(saved) && saved.includes(n);
+  } catch { return false; }
+};
 const slateFolder = () => (S[S.tab]?.project ?? S.frames.project).trim().replace(/[^\w.-]+/g, "_");
 async function loadGallery(prefer) {
-  try { GAL = (await api("outputs")).projects; } catch { return; }
+  try { GAL = ((await api("outputs")).projects || []).filter((p) => !isImagesStudioName(p.name)); } catch { return; }
   const sel = $("#galProject"), want = prefer || sel.value || slateFolder();
   sel.innerHTML = GAL.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} · ${p.files.length}</option>`).join("") || `<option value="">Nothing saved yet</option>`;
   if (GAL.some((p) => p.name === want)) sel.value = want;
+  else if (GAL.length) sel.value = GAL[0].name;
   renderGallery(); renderTakes();
 }
 // Which saved files each tab's gallery shows. Shots uses stills as first and last frames as well as clips.
@@ -1182,7 +1193,7 @@ function renderStatus(st) {
   $("#status").innerHTML = `<span class="pill"><i class="tally ${cls}"></i>${text}</span>${renderStatus.plan ? `<span class="pill">${esc(renderStatus.plan)}</span>` : ""}${renderStatus.credits !== undefined ? `<span class="pill">${renderStatus.credits.toLocaleString()} credits</span>` : ""}`;
   $("#hint").innerHTML = f.hint ? `<div class="hint">${esc(f.hint)}</div>` : "";
   $("#pacing").innerHTML = st.pacing ? `<div class="pacing">⏱ ${esc(st.pacing)}</div>` : "";
-  const jobs = [...st.jobs].reverse();
+  const jobs = [...st.jobs].filter((j) => !isImagesStudioName(j.project)).reverse();
   const sig = JSON.stringify(jobs.map((j) => [j.id, j.status, j.progress, j.files.length, j.credits, j.attempts, j.failed_scenes?.length ?? 0]));
   if (sig !== renderStatus.sig) {
     if (renderStatus.sig && LIVE) loadGallery(slateFolder());

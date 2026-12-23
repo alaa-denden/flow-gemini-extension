@@ -623,15 +623,35 @@ async function loadCharacters() {
   } catch (err) { toast(err.message, true); }
 }
 
+function getImgFolders() {
+  try {
+    const arr = JSON.parse(localStorage.getItem("flow-images-studio-folders") || "[]");
+    return new Set(["Images", "QuickImages", ...(Array.isArray(arr) ? arr : [])]);
+  } catch { return new Set(["Images", "QuickImages"]); }
+}
+function rememberImgFolder(folder) {
+  const clean = String(folder || "").trim().replace(/[^\w.-]+/g, "_");
+  if (!clean) return;
+  const set = getImgFolders();
+  set.add(clean);
+  localStorage.setItem("flow-images-studio-folders", JSON.stringify([...set]));
+}
+const isImgFolderName = (name) => {
+  const n = String(name || "").split(/[\\/]/).pop();
+  return Boolean(n) && (getImgFolders().has(n) || /^(Images|QuickImages)(-|_|$)/i.test(n));
+};
+
 async function loadGallery(prefer) {
   if (!LIVE) return;
   try {
-    GAL = (await api("outputs")).projects || [];
+    const all = (await api("outputs")).projects || [];
+    GAL = all.filter((p) => isImgFolderName(p.name));
   } catch { return; }
   const sel = $("#galProject");
   const want = prefer || sel.value || state.project.replace(/[^\w.-]+/g, "_");
-  sel.innerHTML = GAL.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} (${p.files.filter((f) => f.kind === "image").length})</option>`).join("") || `<option value="">No folders yet</option>`;
+  sel.innerHTML = GAL.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} (${p.files.filter((f) => f.kind === "image").length})</option>`).join("") || `<option value="">No image folders yet</option>`;
   if (GAL.some((p) => p.name === want)) sel.value = want;
+  else if (GAL.length) sel.value = GAL[0].name;
   renderGallery();
 }
 
@@ -927,6 +947,7 @@ $("#dlgApplyEdit").onclick = async () => {
       refs.push(guidePath);
     }
     const project = state.project.trim() || "Images";
+    rememberImgFolder(project);
     await api("generate", {
       project,
       scenes: [{
@@ -954,17 +975,21 @@ $("#dlgApplyEdit").onclick = async () => {
 
 /* ---------- Queue & Events ---------- */
 function renderJobs() {
-  const active = JOBS.filter((j) => j.status === "queued" || j.status === "running").length;
-  $("#qSummary").textContent = active ? `${active} running` : JOBS.length ? `${JOBS.length} recent` : "idle";
-  if (!JOBS.length) {
-    $("#queueList").innerHTML = `<div class="empty" style="padding:12px">No active jobs.</div>`;
+  const mine = JOBS.filter((j) => isImgFolderName(j.project));
+  const active = mine.filter((j) => j.status === "queued" || j.status === "running").length;
+  $("#qSummary").textContent = active ? `${active} running` : mine.length ? `${mine.length} recent` : "idle";
+  if (!mine.length) {
+    $("#queueList").innerHTML = `<div class="empty" style="padding:12px">No active image jobs.</div>`;
     return;
   }
-  $("#queueList").innerHTML = JOBS.slice(-6).reverse().map((j) => `
+  $("#queueList").innerHTML = mine.slice(-6).reverse().map((j) => {
+    const folder = String(j.project || "").split(/[\\/]/).pop();
+    const label = [folder, j.scene].filter(Boolean).join(" · ") || j.id;
+    return `
     <div class="job">
       <div style="min-width:0">
-        <b>${esc(j.project || j.id)}</b>
-        <small>${esc((j.error || j.note || j.scene_summary || `${j.status}`).slice(0, 120))}</small>
+        <b>${esc(label)}</b>
+        <small>${esc((j.error || j.note || j.prompt || j.status).slice(0, 110))}</small>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
         <span class="st ${esc(j.status)}">${esc(j.status)}</span>
@@ -972,7 +997,8 @@ function renderJobs() {
         ${j.status === "failed" ? `<button class="btn small" data-retry="${esc(j.id)}">Retry</button>` : ""}
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 async function poll() {
@@ -1054,6 +1080,7 @@ $("#chCreateBtn").onclick = async () => {
 
 $("#goBtn").onclick = async () => {
   const project = state.project.trim() || "Images";
+  rememberImgFolder(project);
   const refs = state.refs.map((r) => (r.asset ? `asset:${r.asset}` : r.path));
   try {
     if (state.mode === "batch") {
