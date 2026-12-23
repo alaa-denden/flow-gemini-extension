@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Strip empty or uninterpolated template values injected by extension manifests so defaults (e.g. port 9333,
 // ~/flow-mcp-out) remain intact instead of turning into "" or NaN.
-for (const key of ["GEMINI_API_KEY", "FISH_API_KEY", "FLOW_MCP_OUTPUT", "FLOW_MCP_CHROME", "FLOW_MCP_CDP_PORT"]) {
+for (const key of ["GEMINI_API_KEY", "FISH_API_KEY", "ELEVENLABS_API_KEY", "FLOW_MCP_OUTPUT", "FLOW_MCP_CHROME", "FLOW_MCP_CDP_PORT"]) {
   const val = process.env[key];
   if (val !== undefined && (val.trim() === "" || /^\$\{.+\}$/.test(val.trim()))) {
     delete process.env[key];

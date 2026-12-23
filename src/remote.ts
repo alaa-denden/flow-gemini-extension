@@ -79,6 +79,7 @@ export class RemoteCore implements Core {
   discard = (a: unknown) => call("discard", a);
   set_key = (a: unknown) => call("set_key", a);
   set_fish_key = (a: unknown) => call("set_fish_key", a);
+  set_elevenlabs_key = (a: unknown) => call("set_elevenlabs_key", a);
   continue_shot = (a: unknown) => call("continue_shot", stageFiles(a));
   agent = (a: unknown) => call("agent", stageFiles(a));
   outputs = () => call("outputs", {});

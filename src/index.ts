@@ -324,7 +324,7 @@ server.registerTool(
   {
     title: "Record narration",
     description:
-      "Record narration as an .m4a (0 Flow credits). Engines: 'kokoro' (default, local free, 28 English voices), 'gemini' (Google AI Studio TTS, free key), or 'fish' (Fish Audio, multilingual FR/AR/EN + cloned voices via reference_id + emotion tags, requires FISH_API_KEY in ~/.flow-mcp/fish-key).",
+      "Record narration as an .m4a (0 Flow credits). Engines: 'kokoro' (default, local free, 28 English voices), 'gemini' (Google AI Studio TTS), 'fish' (Fish Audio, multilingual FR/AR/EN, reference_id, FISH_API_KEY), or 'elevenlabs' (ElevenLabs eleven_v3/v4/multilingual_v2/flash_v2_5, voice_id, ELEVENLABS_API_KEY).",
     inputSchema: shapes.narrate,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -335,7 +335,7 @@ server.registerTool(
   "flow_voices",
   {
     title: "List Flow voices",
-    description: "Narrator voices & engines available for flow_narrate: Kokoro (local free), Google AI Studio TTS, and Fish Audio (multilingual + cloned voices).",
+    description: "Narrator voices & engines for flow_narrate: Kokoro (local free), Google AI Studio TTS, Fish Audio, and ElevenLabs.",
     inputSchema: shapes.voices,
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },

@@ -10,6 +10,7 @@
       "env": {
         "GEMINI_API_KEY": "${env:GEMINI_API_KEY}",
         "FISH_API_KEY": "${env:FISH_API_KEY}",
+        "ELEVENLABS_API_KEY": "${env:ELEVENLABS_API_KEY}",
         "FLOW_MCP_OUTPUT": "${env:FLOW_MCP_OUTPUT}",
         "FLOW_MCP_CHROME": "${env:FLOW_MCP_CHROME}",
         "FLOW_MCP_CDP_PORT": "${env:FLOW_MCP_CDP_PORT}"
@@ -27,6 +28,12 @@
       "name": "Fish Audio API Key (Optional)",
       "description": "Optional key for Fish Audio multilingual TTS (FR/AR/EN) and cloned voices.",
       "envVar": "FISH_API_KEY",
+      "secure": true
+    },
+    {
+      "name": "ElevenLabs API Key (Optional)",
+      "description": "Optional key for ElevenLabs expressive TTS (eleven_v3/v4/multilingual_v2/flash_v2_5) and cloned voices.",
+      "envVar": "ELEVENLABS_API_KEY",
       "secure": true
     },
     {

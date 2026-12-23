@@ -14,6 +14,7 @@ const { estimateSceneCredits, planCost, runDoctor } = await import("../dist/doct
 const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.js");
 const { parseVisionBoxes } = await import("../dist/vision.js");
 const { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey } = await import("../dist/fish.js");
+const { ELEVENLABS_DEFAULT_MODEL, ELEVENLABS_MODELS, elevenLabsKey } = await import("../dist/elevenlabs.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -249,6 +250,27 @@ describe("Fish Audio TTS helper", () => {
     } finally {
       if (prev === undefined) delete process.env.FISH_API_KEY;
       else process.env.FISH_API_KEY = prev;
+    }
+  });
+});
+
+describe("ElevenLabs TTS helper", () => {
+  test("exposes eleven_v3 default model and validates ELEVENLABS_API_KEY without leaking", async () => {
+    assert.equal(ELEVENLABS_DEFAULT_MODEL, "eleven_v3");
+    assert.ok(ELEVENLABS_MODELS.includes("eleven_multilingual_v2"));
+    const prev = process.env.ELEVENLABS_API_KEY;
+    try {
+      process.env.ELEVENLABS_API_KEY = "YOUR_ELEVENLABS_KEY_HERE";
+      assert.equal(elevenLabsKey(), undefined);
+      const sentinel = "xi-sentinel-secret-11223344";
+      process.env.ELEVENLABS_API_KEY = sentinel;
+      assert.equal(elevenLabsKey(), sentinel);
+      const report = await runDoctor(join(scratch, "out"));
+      assert.equal(report.elevenlabs_api_key_set, true);
+      assert.equal(JSON.stringify(report).includes(sentinel), false);
+    } finally {
+      if (prev === undefined) delete process.env.ELEVENLABS_API_KEY;
+      else process.env.ELEVENLABS_API_KEY = prev;
     }
   });
 });

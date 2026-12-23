@@ -294,7 +294,7 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
       <section class="panel" data-panel="narrate">
         <div class="step">Step 4</div>
         <h2>Voice</h2>
-        <p class="lede">Record narration at any length (0 Flow credits). <b>Kokoro</b> runs locally on <span data-place="computer">this Mac</span> (no key, 28 English voices). <b>Google AI Studio</b> gives Flow's voices. <b>Fish Audio</b> adds multilingual FR/AR/EN &amp; cloned voices.</p>
+        <p class="lede">Record narration at any length (0 Flow credits). <b>Kokoro</b> (local free), <b>Google AI Studio</b> (Flow voices), <b>Fish Audio</b> (FR/AR/EN &amp; cloned), and <b>ElevenLabs</b> (eleven_v3/v4, expressive &amp; cloned).</p>
         <div class="card">
           <label class="f">Project folder</label><input type="text" id="n_project" placeholder="MyFilm">
           <label class="f">Line to speak</label><textarea id="n_text" style="min-height:100px" placeholder="Sometimes the obstacles in your life aren't there to block you…"></textarea>
@@ -315,6 +315,19 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
               <div><label class="f" for="n_fishModel">Fish model</label><select id="n_fishModel"></select></div>
               <div><label class="f" for="n_fishRef">Voice / Reference ID (optional)</label><input type="text" id="n_fishRef" placeholder="Leave blank for default voice"></div>
             </div>
+          </div>
+          <div id="n_elKeyWrap" hidden>
+            <label class="f" for="n_elKey">ElevenLabs API key</label>
+            <div class="rowbtns" style="margin-top:0;flex-wrap:nowrap"><input type="password" id="n_elKey" autocomplete="off" spellcheck="false" placeholder="Paste your ElevenLabs API key" style="flex:1;min-width:0"><button type="button" class="btn small" id="n_elKeySave">Save key</button></div>
+            <p class="empty" id="n_elKeyStatus" style="margin-top:6px"></p>
+          </div>
+          <div id="n_elOpts" hidden>
+            <div class="grid2">
+              <div><label class="f" for="n_elModel">ElevenLabs model</label><select id="n_elModel"></select></div>
+              <div><label class="f" for="n_elPreset">Preset voice</label><select id="n_elPreset"></select></div>
+            </div>
+            <label class="f" for="n_elVoice">Custom Voice ID (optional — overrides preset)</label>
+            <input type="text" id="n_elVoice" placeholder="e.g. JBFqnCBsd6RMkjVDRZzb">
           </div>
           <div class="grid2" id="n_voiceRow">
             <div><label class="f">Voice</label><select id="n_voice"></select></div>
@@ -483,7 +496,7 @@ const DEFAULTS = {
   tab: "cast",
   frames: { project: "MyFilm", model: "", aspect: "16:9", variants: 1, quality: "original", engine: "exact", scenes: [blank()] },
   shots: { project: "MyFilm", model: "Omni 1.2 Flash", aspect: "16:9", duration: 8, resolution: "720p", variants: 1, quality: "original", max: 25, scenes: [blank()] },
-  narrate: { project: "MyFilm", engine: "kokoro", kokoroVoice: "am_michael", speed: 100, geminiVoice: "Charon", fishVoice: "", fishModel: "s3-pro", text: "", style: "" },
+  narrate: { project: "MyFilm", engine: "kokoro", kokoroVoice: "am_michael", speed: 100, geminiVoice: "Charon", fishVoice: "", fishModel: "s3-pro", elVoice: "JBFqnCBsd6RMkjVDRZzb", elCustomVoice: "", elModel: "eleven_v3", text: "", style: "" },
   cut: { project: "MyFilm", music: null, voiceover: null, hold: true, clips: [] },
   captions: { video: null, style: "bold", position: "bottom", size: 100, colors: {}, text: "" },
 };
@@ -491,7 +504,7 @@ const S = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getIt
 S.frames = Object.assign(structuredClone(DEFAULTS.frames), S.frames || {});
 if (S.tab === "quick") S.tab = "cast";
 const save = () => localStorage.setItem("flow-studio-v2", JSON.stringify(S));
-if (!["kokoro", "gemini", "fish"].includes(S.narrate.engine)) S.narrate.engine = "kokoro"; // the computer-voice engine is gone
+if (!["kokoro", "gemini", "fish", "elevenlabs"].includes(S.narrate.engine)) S.narrate.engine = "kokoro"; // the computer-voice engine is gone
 if (!VIDEO_COST[S.shots.model]) S.shots.model = DEFAULTS.shots.model; // Omni 1.1, Veo Fast and Veo Quality left Flow on 2026-12-05
 let TECH = [], VOICES = { kokoro: [], gemini: [] }, CAST = [], LIB = [], GAL = [], castImage = null, pickTarget = null, busy = false;
 
@@ -531,7 +544,7 @@ const SEGS = {
   s_variants: { get: () => S.shots.variants, set: (v) => (S.shots.variants = +v), opts: [1, 2, 3, 4] },
   cap_pos: { get: () => (typeof S.captions.position === "string" ? S.captions.position : ""), set: (v) => { S.captions.position = v; capPreviewSoon(); }, opts: ["bottom", "middle", "top"], labels: { bottom: "Bottom", middle: "Middle", top: "Top" } },
   cap_letters: { get: () => capLetters(S.captions.style), set: (v) => { (S.captions.letters ??= {})[S.captions.style] = v; capPreviewSoon(); }, opts: ["as_said", "capitals", "lowercase"], labels: { as_said: "Normal", capitals: "CAPS", lowercase: "lower" } },
-  n_engine: { get: () => S.narrate.engine, set: (v) => (S.narrate.engine = v), opts: ["kokoro", "gemini", "fish"], labels: { kokoro: "Kokoro", gemini: "Google AI Studio", fish: "Fish Audio" } },
+  n_engine: { get: () => S.narrate.engine, set: (v) => (S.narrate.engine = v), opts: ["kokoro", "gemini", "fish", "elevenlabs"], labels: { kokoro: "Kokoro", gemini: "Google AI Studio", fish: "Fish Audio", elevenlabs: "ElevenLabs" } },
 };
 function renderSegs() {
   for (const [key, cfg] of Object.entries(SEGS)) {
@@ -724,19 +737,28 @@ document.addEventListener("click", (e) => {
 
 /* ---------- narrate ---------- */
 // Each engine keeps its own voice choice, so switching engines and back never loses the pick.
-const VOICE_KEY = { kokoro: "kokoroVoice", gemini: "geminiVoice", fish: "fishVoice" };
+const VOICE_KEY = { kokoro: "kokoroVoice", gemini: "geminiVoice", fish: "fishVoice", elevenlabs: "elVoice" };
 const pickedVoice = () => S.narrate[VOICE_KEY[S.narrate.engine]] ?? (S.narrate.engine === "kokoro" ? "am_michael" : undefined);
 function renderNarrate() {
-  const eng = S.narrate.engine, kokoro = eng === "kokoro", fish = eng === "fish";
+  const eng = S.narrate.engine, kokoro = eng === "kokoro", fish = eng === "fish", el = eng === "elevenlabs";
   const list = (VOICES[eng] ?? []);
   const picked = pickedVoice();
-  $("#n_voiceRow").hidden = fish;
+  $("#n_voiceRow").hidden = fish || el;
   $("#n_fishKeyWrap").hidden = !fish;
   $("#n_fishOpts").hidden = !fish;
+  $("#n_elKeyWrap").hidden = !el;
+  $("#n_elOpts").hidden = !el;
   if (fish) {
     const models = VOICES.fish_models ?? ["s3-pro", "s2.1-pro", "s2-pro"];
     $("#n_fishModel").innerHTML = models.map((m) => `<option value="${m}" ${m === (S.narrate.fishModel ?? "s3-pro") ? "selected" : ""}>${m}</option>`).join("");
     $("#n_fishRef").value = S.narrate.fishVoice ?? "";
+  }
+  if (el) {
+    const models = VOICES.elevenlabs_models ?? ["eleven_v3", "eleven_v4", "eleven_multilingual_v2", "eleven_flash_v2_5"];
+    $("#n_elModel").innerHTML = models.map((m) => `<option value="${m}" ${m === (S.narrate.elModel ?? "eleven_v3") ? "selected" : ""}>${m}</option>`).join("");
+    const presets = VOICES.elevenlabs_voices ?? [{ id: "JBFqnCBsd6RMkjVDRZzb", label: "George — warm narrator" }];
+    $("#n_elPreset").innerHTML = presets.map((v) => `<option value="${v.id}" ${v.id === (S.narrate.elVoice ?? "JBFqnCBsd6RMkjVDRZzb") ? "selected" : ""}>${esc(v.label)}</option>`).join("");
+    $("#n_elVoice").value = S.narrate.elCustomVoice ?? "";
   }
   $("#n_voice").innerHTML = list.map((v) => `<option value="${v.name}" ${v.name === picked ? "selected" : ""}>${v.label ?? v.name} — ${v.description}</option>`).join("") || `<option value="">No voices found</option>`;
   $("#n_styleWrap").style.display = eng === "gemini" ? "" : "none";
@@ -750,9 +772,13 @@ function renderNarrate() {
       ? (VOICES.fish_ready
         ? "Fish Audio ready — multilingual FR/AR/EN, cloned voices via reference ID, and inline tags like [whisper] or [laugh]."
         : `<b>Needs a Fish Audio API key.</b> Get one at <a href="https://fish.audio/app/api-keys/" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline">fish.audio/app/api-keys</a> and paste it below. Multilingual FR/AR/EN &amp; cloned voices.`)
-      : VOICES.gemini_ready
-        ? "Google's own text-to-speech — the same voices Flow uses, free on the AI Studio tier with a daily limit, and no Flow credits. If the limit runs out, the take is recorded with Kokoro."
-        : `<b>Needs a free key.</b> Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and paste it below. Same voices as Flow, free, no length limit.`;
+      : el
+        ? (VOICES.elevenlabs_ready
+          ? "ElevenLabs ready — eleven_v3/v4, 70+ languages, audio tags like [whispers]/[laughs], and custom voice IDs."
+          : `<b>Needs an ElevenLabs API key.</b> Get one at <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline">elevenlabs.io/app/settings/api-keys</a> and paste it below.`)
+        : VOICES.gemini_ready
+          ? "Google's own text-to-speech — the same voices Flow uses, free on the AI Studio tier with a daily limit, and no Flow credits. If the limit runs out, the take is recorded with Kokoro."
+          : `<b>Needs a free key.</b> Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline">aistudio.google.com/apikey</a> and paste it below. Same voices as Flow, free, no length limit.`;
   $("#n_keyWrap").hidden = eng !== "gemini";
   $("#n_keyStatus").innerHTML = VOICES.gemini_ready
     ? `A key is saved on ${PLACE.computer}. Paste a new one only to replace it.`
@@ -760,6 +786,9 @@ function renderNarrate() {
   $("#n_fishKeyStatus").innerHTML = VOICES.fish_ready
     ? `A Fish Audio key is saved on ${PLACE.computer}. Paste a new one only to replace it.`
     : `Paste it here, not into a chat — it's saved only on ${PLACE.computer} and verified with Fish Audio first.`;
+  $("#n_elKeyStatus").innerHTML = VOICES.elevenlabs_ready
+    ? `An ElevenLabs key is saved on ${PLACE.computer}. Paste a new one only to replace it.`
+    : `Paste it here, not into a chat — it's saved only on ${PLACE.computer} and verified with ElevenLabs first.`;
   const words = $("#n_text").value.trim().split(/\s+/).filter(Boolean).length;
   const secs = Math.ceil(words / 2.5 / (kokoro ? (S.narrate.speed ?? 100) / 100 : 1));
   $("#n_fit").textContent = words ? `${words} words ≈ ${secs}s of speech. No length limit, no Flow credits.` : "";
@@ -768,13 +797,20 @@ $("#n_text").addEventListener("input", () => { S.narrate.text = $("#n_text").val
 $("#n_voice").addEventListener("change", () => { S.narrate[VOICE_KEY[S.narrate.engine]] = $("#n_voice").value; save(); });
 $("#n_fishModel").addEventListener("change", () => { S.narrate.fishModel = $("#n_fishModel").value; save(); });
 $("#n_fishRef").addEventListener("input", () => { S.narrate.fishVoice = $("#n_fishRef").value.trim(); save(); });
+$("#n_elModel").addEventListener("change", () => { S.narrate.elModel = $("#n_elModel").value; save(); });
+$("#n_elPreset").addEventListener("change", () => { S.narrate.elVoice = $("#n_elPreset").value; save(); });
+$("#n_elVoice").addEventListener("input", () => { S.narrate.elCustomVoice = $("#n_elVoice").value.trim(); save(); });
 $("#n_speed").addEventListener("input", () => { S.narrate.speed = +$("#n_speed").value; save(); renderNarrate(); });
 $("#n_style").addEventListener("input", () => { S.narrate.style = $("#n_style").value; save(); });
 $("#n_go").onclick = async () => {
   if (!guard()) return;
   const text = $("#n_text").value.trim(); if (!text) return toast("Write the line first.", true);
   const eng = S.narrate.engine;
-  const voice = (eng === "fish" ? $("#n_fishRef").value.trim() : pickedVoice()) || undefined;
+  const voice = (eng === "fish"
+    ? $("#n_fishRef").value.trim()
+    : eng === "elevenlabs"
+      ? ($("#n_elVoice").value.trim() || $("#n_elPreset").value)
+      : pickedVoice()) || undefined;
   const b = $("#n_go"); b.disabled = true; b.textContent = eng === "kokoro" && !VOICES.kokoro_ready ? "Getting Kokoro (one time only)…" : "Recording…";
   try {
     const out = await api("narrate", {
@@ -782,6 +818,7 @@ $("#n_go").onclick = async () => {
       speed: eng === "kokoro" ? (S.narrate.speed ?? 100) / 100 : undefined,
       style: eng === "gemini" ? $("#n_style").value.trim() || undefined : undefined,
       fish_model: eng === "fish" ? ($("#n_fishModel").value || "s3-pro") : undefined,
+      elevenlabs_model: eng === "elevenlabs" ? ($("#n_elModel").value || "eleven_v3") : undefined,
     });
     if (eng === "kokoro") VOICES.kokoro_ready = true;
     {
@@ -873,6 +910,20 @@ $("#n_fishKeySave").onclick = async () => {
     $("#n_fishKeyStatus").textContent = `Saved — Fish Audio accepted it (ends in …${out.ending}). Fish voices are ready.`;
     toast("Fish Audio key saved");
   } catch (err) { $("#n_fishKeyStatus").innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; }
+  b.disabled = false; b.textContent = "Save key";
+};
+$("#n_elKeySave").onclick = async () => {
+  const key = $("#n_elKey").value.trim(); if (!key) return toast("Paste your ElevenLabs key first.", true);
+  if (!guard()) return;
+  const b = $("#n_elKeySave"); b.disabled = true; b.textContent = "Checking…";
+  try {
+    const out = await api("set_elevenlabs_key", { key });
+    $("#n_elKey").value = "";
+    VOICES = await api("voices");
+    renderNarrate();
+    $("#n_elKeyStatus").textContent = `Saved — ElevenLabs accepted it (ends in …${out.ending}). ElevenLabs voices are ready.`;
+    toast("ElevenLabs key saved");
+  } catch (err) { $("#n_elKeyStatus").innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; }
   b.disabled = false; b.textContent = "Save key";
 };
 
@@ -1122,7 +1173,7 @@ function estimate() {
   } else {
     const narrateCost = "Free";
     $("#estNum").textContent = { cast: "Free", narrate: narrateCost, restyle: "≈ 20 credits", cut: "Free", library: "Free" }[tab] ?? "";
-    $("#estSub").textContent = { cast: "characters cost nothing", narrate: S.narrate.engine === "fish" ? "Fish Audio (multilingual)" : S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
+    $("#estSub").textContent = { cast: "characters cost nothing", narrate: S.narrate.engine === "elevenlabs" ? "ElevenLabs (expressive / cloned)" : S.narrate.engine === "fish" ? "Fish Audio (multilingual)" : S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
     btn.disabled = true;
   }
 }

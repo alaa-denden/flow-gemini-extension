@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { CDP_PORT, CHROME_PATHS, HOME_DIR, PROFILE_DIR } from "./chrome.js";
 import { geminiKey } from "./gemini.js";
 import { fishKey } from "./fish.js";
+import { elevenLabsKey } from "./elevenlabs.js";
 import { kokoroReady } from "./kokoro.js";
 import { COMPUTER, FFMPEG_HINT, IS_MAC, IS_WIN } from "./platform.js";
 import { techniqueById } from "./techniques.js";
@@ -130,6 +131,7 @@ export async function runDoctor(outputRoot: string) {
     kokoro_ready: kokoroReady(),
     gemini_api_key_set: Boolean(geminiKey()),
     fish_api_key_set: Boolean(fishKey()),
+    elevenlabs_api_key_set: Boolean(elevenLabsKey()),
     output_dir: { path: outputRoot, ...output },
     home_dir: home,
     ready_for_flow: nodeOk && Boolean(chromePath),

@@ -4,6 +4,7 @@ All notable changes to **`flow-gemini-extension`** are documented here. Built on
 
 ## [Unreleased]
 ### Added
+- **ElevenLabs TTS engine (`elevenlabs`)** (`src/elevenlabs.ts`, `flow_narrate`, `flow_voices`, `Flow Studio → Voice`): models `eleven_v3` / `eleven_v4` / `eleven_multilingual_v2` / `eleven_flash_v2_5`, preset voices + custom `voice_id`, inline audio tags, and `0600` local key storage (`~/.flow-mcp/elevenlabs-key`).
 - **Fish Audio TTS engine (`fish`)** alongside **Kokoro** and **Google AI Studio** (`src/fish.ts`, `flow_narrate`, `flow_voices`, `Flow Studio → Voice`): multilingual FR/AR/EN, models `s3-pro` / `s2.1-pro` / `s2-pro`, optional cloned/library `reference_id`, inline emotion tags (`[whisper]`, `[laugh]`), and key validation/storage (`0600` in `~/.flow-mcp/fish-key`).
 - **Next-Gen `Images Studio` v2 (`/images`)** redesign (dark obsidian glass aesthetic, ambient cyan/indigo glow, separate from Film Studio).
 - **Unified grouped Smart Tool dropdown** inside Circle-to-Edit (`Manual Draw`: Circle, Box, Freehand Pen | `Magic · Auto-Detect`: **Magic Wand** offline flood-fill with sensitivity slider, **Auto-Detect Objects** lazy COCO-SSD local AI, and **Gemini Vision Scan** semantic AI via `POST /api/vision_detect` & `src/vision.ts`).
