@@ -1,23 +1,87 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="flow-gemini banner" width="100%" />
+
 # flow-gemini-extension
 
-**A first-class Gemini CLI Extension & MCP server for [Google Flow](https://flow.google.com/)** — built on top of [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) (ISC License) with native Gemini CLI packaging, credit-safe dry-run planning, cross-platform diagnostics, real Windows verification, and cross-drive download fixes.
+**A first-class Gemini CLI Extension & MCP server for [Google Flow](https://flow.google.com/)** — built on top of [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) (ISC License) with live UI drift detection, credit-safe `free / pro / ultra` budget optimization, local diagnostics, FFmpeg/whisper/Kokoro post-production, and Windows `EXDEV` fixes.
 
-> **FR :** Extension **Gemini CLI** complète pour **Google Flow** (sans clé API vidéo payante), avec estimation de crédits avant génération (`flow_cost_plan`), diagnostic local (`flow_doctor`), voix off Kokoro, sous-titres `whisper.cpp`, montage FFmpeg et correctifs Windows.
+<p>
+  <a href="https://github.com/Rvigoo/flow-gemini-extension/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-38BDF8?style=flat-square" alt="Release v0.3.0" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D22-34D399?style=flat-square&logo=node.js&logoColor=white" alt="Node >= 22" />
+  <img src="https://img.shields.io/badge/Gemini_CLI-Extension-818CF8?style=flat-square" alt="Gemini CLI Extension" />
+  <img src="https://img.shields.io/badge/tests-41%2F41_passing-34D399?style=flat-square" alt="Tests 41/41 passing" />
+  <img src="https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-64748B?style=flat-square" alt="Cross-platform" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-F59E0B?style=flat-square" alt="License ISC" /></a>
+</p>
+
+<p>
+  <a href="#quick-start">Quick Start</a> •
+  <a href="docs/GETTING-STARTED-FR.md">Guide FR</a> •
+  <a href="docs/FREE-PLAN-PLAYBOOK.md">Free-Plan Playbook</a> •
+  <a href="docs/ARCHITECTURE.md">Architecture</a> •
+  <a href="docs/FAQ.md">FAQ</a> •
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+</div>
 
 ---
 
-## Why this extension?
+> **FR :** Extension **Gemini CLI** complète pour **Google Flow** (sans clé API vidéo payante), avec sonde UI en direct (`flow_ui_probe`), estimation & optimisation de crédits (`flow_cost_plan`), diagnostic local (`flow_doctor`), voix off Kokoro, sous-titres `whisper.cpp`, montage FFmpeg `-14 LUFS` et correctif Windows `EXDEV`. Voir le **[Guide complet en français](docs/GETTING-STARTED-FR.md)**.
 
-Upstream `GTAI-1/flow-mcp` is awesome, and this edition focuses on what **Gemini CLI** and **Windows/Linux/macOS** users need right out of the box:
+---
 
-- **Native Gemini CLI Extension**: `gemini-extension.json`, `GEMINI.md` credit-safety playbook, interactive keychain `settings`, and `/flow:*` slash commands.
-- **NEW `flow_ui_probe` MCP tool (canary)**: Instantly detects Google Flow's live layout (`classic`, `agent-first`, `home`, `signed-out`, or `unknown`), checks visible UI controls *before* 30-second timeouts, and returns a sanitized Markdown snippet ready to paste into a GitHub issue (never reads emails, cookies, prompts, or private URLs).
-- **NEW `flow_cost_plan` MCP tool**: Dry-run credit estimator, plan-aware budget optimizer (`plan: "free" | "pro" | "ultra"` or `budget_credits`), and storyboard pitfall checker *before* spending a single credit (detects `references + frames` conflicts, `>10s` 720p price jumps, invalid aspect ratios, `max_credits` overflows, and suggests 360p drafts / free parallel `flow_agent_images` batches).
-- **NEW `flow_doctor` MCP tool**: Instant local diagnostics for Node >= 22, Chrome path, CDP port, `ffmpeg`/`ffprobe`, `whisper-cli`, Kokoro voice readiness, output folder writability/free GB, and `GEMINI_API_KEY` presence (never prints secrets).
-- **Cross-drive Windows fix (`EXDEV`)**: Safe `moveFile()` helper falls back to copy + unlink when Chrome's temp download folder and `FLOW_MCP_OUTPUT` live on different drives.
-- **Safe stdio bootstrap**: `scripts/start-mcp.mjs` checks dependencies/build cleanly on stderr without corrupting MCP JSON-RPC stdout.
-- **Verified on real Windows 11** (`tsc` + `node --test`, `gemini extensions validate`).
-- **Works with Claude Code & Codex too**: still a standard stdio MCP server (`dist/index.js`).
+## Why `flow-gemini-extension`?
+
+Google Flow changes its web UI frequently, breaking browser-based tools with silent 30-second timeouts — and wasted credits happen fast without pre-flight planning. This extension builds directly on [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) to solve the top pain points reported by the community:
+
+| Capability | Upstream `flow-mcp` | `flow-gemini-extension` |
+| --- | :---: | :---: |
+| Native `gemini-extension.json` + `GEMINI.md` + keychain settings | — | Yes |
+| Built-in Gemini CLI `/flow:*` slash commands | — | **8 commands** |
+| `flow_ui_probe` live UI layout canary + sanitized issue report | — | Yes |
+| `flow_cost_plan` dry-run estimator (`free` / `pro` / `ultra`) | — | Yes |
+| `flow_doctor` cross-platform environment diagnostic | — | Yes |
+| Windows cross-drive `EXDEV` download fix (`moveFile`) | Open PR #68 | Fixed |
+| Safe stdio bootstrap (`scripts/start-mcp.mjs`) | — | Yes |
+| Verified on real Windows 11 (`41/41` tests) | Untested | Verified |
+| Works with Claude Code & Codex (stdio MCP) | Yes | Yes |
+
+---
+
+## Visual Tour
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/ui-probe.png" alt="Live Flow UI Canary Probe" width="100%" />
+      <p align="center"><strong>Live UI Canary (<code>flow_ui_probe</code>)</strong><br/>Detects <code>classic</code>, <code>agent-first</code>, <code>home</code>, <code>signed-out</code>, or <code>unknown</code> layouts and outputs a sanitized Markdown report with zero emails, cookies, or private UUIDs.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/pipeline.png" alt="Free-Plan Hybrid Video Pipeline" width="100%" />
+      <p align="center"><strong>Free-Plan Hybrid Pipeline (<code>/flow:free-short</code>)</strong><br/>Combines 0-credit Nano Banana stills, 1–2 short Flow hero clips, and 0-credit local Kokoro voiceover, <code>whisper.cpp</code> captions, and FFmpeg <code>-14 LUFS</code> mastering.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architecture at a Glance
+
+```mermaid
+flowchart LR
+  User["Terminal User"] --> CLI["Gemini CLI (0.72+)"]
+  CLI --> Boot["scripts/start-mcp.mjs"]
+  Boot --> MCP["dist/index.js (MCP Server)"]
+  MCP --> Local["flow_doctor · flow_cost_plan"]
+  MCP --> Media["FFmpeg · whisper.cpp · Kokoro TTS"]
+  MCP --> Probe["flow_ui_probe (read-only)"]
+  MCP -->|"CDP 127.0.0.1:9333"| Chrome["Dedicated Chrome Profile"]
+  Chrome --> Flow["Google Flow"]
+```
+
+Deep dive in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ---
 
@@ -46,11 +110,11 @@ npm run setup
 gemini extensions link .
 ```
 
-> **Windows tip:** keep this folder outside OneDrive-synced directories (Desktop/Documents). `C:\Users\<you>\projects\flow-gemini-extension` works well.
+> **Windows:** keep outside OneDrive-synced folders (Desktop/Documents). `C:\Users\<you>\projects\flow-gemini-extension` works cleanly.
 >
-> **macOS tip:** keep it outside `~/Desktop`, `~/Documents`, or `~/Downloads` (TCC permissions).
+> **macOS:** keep outside `~/Desktop`, `~/Documents`, or `~/Downloads` (TCC permissions).
 
-Or install via Gemini CLI directly, then build once inside the installed folder:
+Or install via Gemini CLI directly, then run `npm run setup` once inside the installed folder:
 
 ```bash
 gemini extensions install https://github.com/Rvigoo/flow-gemini-extension
@@ -97,12 +161,23 @@ npm run login
 
 All upstream `flow-mcp` tools are included (`flow_status`, `flow_generate`, `flow_wait`, `flow_cancel`, `flow_retry`, `flow_assets`, `flow_download`, `flow_agent_images`, `flow_edit`, `flow_extend`, `flow_continue`, `flow_trash`, `flow_character`, `flow_character_edit`, `flow_characters`, `flow_new_project`, `flow_techniques`, `flow_narrate`, `flow_voices`, `flow_assemble`, `flow_transcribe`, `flow_captions`, `flow_presenter`).
 
-### Credit-Safety Design
+### Credit-Safety & Ethics
 
-- `flow_cost_plan` checks budgets and Flow composer limits *before* anything is queued.
+- `flow_cost_plan` checks budgets (`free`, `pro`, `ultra`) and Flow composer limits *before* anything is queued.
 - `flow_generate` always reads Flow's live quote and skips any scene above `max_credits`.
 - Failed downloads never trigger paid regeneration — `flow_download` recovers them for 0 credits.
-- Runs one generation at a time at human pace; does nothing to bypass reCAPTCHA or authentication.
+- Runs one generation at a time at human pace; **does nothing to bypass reCAPTCHA, paywalls, quotas, or authentication**.
+
+---
+
+## Documentation
+
+- [Guide de démarrage rapide (FR)](docs/GETTING-STARTED-FR.md)
+- [Free-Plan Hybrid Video Playbook](docs/FREE-PLAN-PLAYBOOK.md)
+- [Architecture & Sequence Diagrams](docs/ARCHITECTURE.md)
+- [FAQ & Troubleshooting](docs/FAQ.md)
+- [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md)
 
 ---
 
@@ -114,16 +189,8 @@ npm test
 gemini extensions validate .
 ```
 
-## Contributing
-
-Contributions are very welcome — especially **macOS/Linux/Windows real-machine reports**, new Gemini CLI slash commands, and selector updates when Google Flow refreshes its UI. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-Never paste API keys into chat. Store optional `GEMINI_API_KEY` via `gemini extensions config flow-gemini` (system keychain) or Flow Studio settings. See [SECURITY.md](SECURITY.md).
-
 ## Attribution & License
 
 Released under the [ISC License](LICENSE). Built on top of [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) — Copyright (c) 2026 GTAI-1. All upstream copyright notices are preserved.
 
-This tool automates Google Flow's web UI through your own Chrome session. Google may change that UI at any time, and automated use may conflict with Google's terms of service. Use on your own account at your own risk.
+This tool automates Google Flow's web interface through your own Chrome session. Google may change that UI at any time, and automated use may conflict with Google's terms of service. Use on your own account at your own risk.
