@@ -7,7 +7,7 @@
 **A first-class Gemini CLI Extension & MCP server for [Google Flow](https://flow.google.com/)** — built on top of [`GTAI-1/flow-mcp`](https://github.com/GTAI-1/flow-mcp) (ISC License) with live UI drift detection, credit-safe `free / pro / ultra` budget optimization, local diagnostics, FFmpeg/whisper/Kokoro post-production, and Windows `EXDEV` fixes.
 
 <p>
-  <a href="https://github.com/Rvigoo/flow-gemini-extension/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-38BDF8?style=flat-square" alt="Release v0.3.0" /></a>
+  <a href="https://github.com/alaa-denden/flow-gemini-extension/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-38BDF8?style=flat-square" alt="Release v0.3.0" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-34D399?style=flat-square&logo=node.js&logoColor=white" alt="Node >= 22" />
   <img src="https://img.shields.io/badge/Gemini_CLI-Extension-818CF8?style=flat-square" alt="Gemini CLI Extension" />
   <img src="https://img.shields.io/badge/tests-41%2F41_passing-34D399?style=flat-square" alt="Tests 41/41 passing" />
@@ -105,7 +105,7 @@ Deep dive in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 ### 1. Clone, build, and link into Gemini CLI
 
 ```bash
-git clone https://github.com/Rvigoo/flow-gemini-extension.git
+git clone https://github.com/alaa-denden/flow-gemini-extension.git
 cd flow-gemini-extension
 npm run setup
 gemini extensions link .
@@ -118,7 +118,7 @@ gemini extensions link .
 Or install via Gemini CLI directly, then run `npm run setup` once inside the installed folder:
 
 ```bash
-gemini extensions install https://github.com/Rvigoo/flow-gemini-extension
+gemini extensions install https://github.com/alaa-denden/flow-gemini-extension
 ```
 
 ### 2. Run diagnostics & sign in once
@@ -194,7 +194,7 @@ gemini extensions validate .
 
 - **Creator / Maintainer:** **علاء الدين دندن**
 - **YouTube:** [youtube.com/@علاء_الدين_دندن](https://www.youtube.com/@%D8%B9%D9%84%D8%A7%D8%A1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%AF%D9%86%D8%AF%D9%86)
-- **GitHub:** [علاء الدين دندن](https://github.com/Rvigoo)
+- **GitHub:** [علاء الدين دندن](https://github.com/alaa-denden)
 
 > Follow on YouTube for demos, tutorials, and updates · Suivez la chaîne pour les démos et tutos · تابع القناة للشروحات والتحديثات.
 

@@ -24,13 +24,13 @@
     "captions"
   ],
   "author": "علاء الدين دندن <https://www.youtube.com/@علاء_الدين_دندن>",
-  "homepage": "https://github.com/Rvigoo/flow-gemini-extension#readme",
+  "homepage": "https://github.com/alaa-denden/flow-gemini-extension#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Rvigoo/flow-gemini-extension.git"
+    "url": "https://github.com/alaa-denden/flow-gemini-extension.git"
   },
   "bugs": {
-    "url": "https://github.com/Rvigoo/flow-gemini-extension/issues"
+    "url": "https://github.com/alaa-denden/flow-gemini-extension/issues"
   },
   "license": "ISC",
   "type": "module",
