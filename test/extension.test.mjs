@@ -13,6 +13,7 @@ const { moveFile } = await import("../dist/platform.js");
 const { estimateSceneCredits, planCost, runDoctor } = await import("../dist/doctor.js");
 const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.js");
 const { parseVisionBoxes } = await import("../dist/vision.js");
+const { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey } = await import("../dist/fish.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -228,5 +229,26 @@ describe("parseVisionBoxes (Gemini Vision Scan)", () => {
 
   test("returns empty array on malformed JSON", () => {
     assert.deepEqual(parseVisionBoxes("not json"), []);
+  });
+});
+
+describe("Fish Audio TTS helper", () => {
+  test("exposes s3-pro default model and validates FISH_API_KEY without leaking", async () => {
+    assert.equal(FISH_DEFAULT_MODEL, "s3-pro");
+    assert.ok(FISH_MODELS.includes("s3-pro"));
+    const prev = process.env.FISH_API_KEY;
+    try {
+      process.env.FISH_API_KEY = "YOUR_FISH_KEY_HERE";
+      assert.equal(fishKey(), undefined);
+      const sentinel = "fish-sentinel-secret-99887766";
+      process.env.FISH_API_KEY = sentinel;
+      assert.equal(fishKey(), sentinel);
+      const report = await runDoctor(join(scratch, "out"));
+      assert.equal(report.fish_api_key_set, true);
+      assert.equal(JSON.stringify(report).includes(sentinel), false);
+    } finally {
+      if (prev === undefined) delete process.env.FISH_API_KEY;
+      else process.env.FISH_API_KEY = prev;
+    }
   });
 });

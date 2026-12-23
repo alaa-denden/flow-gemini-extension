@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { assemble, voiceTrack } from "./assemble.js";
 import { GEMINI_VOICES, geminiKey, saveGeminiKey, speakWithGemini } from "./gemini.js";
+import { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey, saveFishKey, speakWithFish } from "./fish.js";
 import { KOKORO_DEFAULT_VOICE, KOKORO_MB, KOKORO_VOICES, kokoroReady, speakWithKokoro } from "./kokoro.js";
 import { extractFirstFrame, extractFrameAt, extractLastFrame } from "./chain.js";
 import { burnCaptions, captionedName, captionSetup, previewCaptions, transcribe } from "./captions.js";
@@ -337,17 +338,18 @@ export const shapes = {
   narrate: {
     project: z.string().min(1).describe("Folder for the narration audio."),
     engine: z
-      .enum(["kokoro", "gemini"])
+      .enum(["kokoro", "gemini", "fish"])
       .default("kokoro")
       .describe(
-        "'kokoro' (the default) is Kokoro, a free voice that runs on this computer: no key, no quota, any length; the first take downloads its engine and model once (about 500 MB). 'gemini' uses Google AI Studio's text-to-speech - the same voices Flow has, free on the AI Studio tier but with a daily limit, needs a key in ~/.flow-mcp/gemini-key; when that limit is used up the take is recorded with Kokoro instead and the result says so.",
+        "'kokoro' (the default) is Kokoro, a free local voice (no key, 28 English voices). 'gemini' uses Google AI Studio TTS (free key, same voices as Flow). 'fish' uses Fish Audio (FISH_API_KEY in ~/.flow-mcp/fish-key, multilingual FR/AR/EN, cloned voices via reference_id, emotion tags like [whisper]/[laugh]).",
       ),
     text: z.string().min(1).max(3000).describe("The line to speak. About 2.5 words per second: 25 words fit 10 s, 75 words fit 30 s. Record a whole narration in one take."),
     voice: z
       .string()
       .min(1)
       .optional()
-      .describe("Voice name from flow_voices for the chosen engine. Defaults: am_michael for Kokoro (try af_heart, af_bella, bf_emma), Charon for Google (Aoede, Gacrux...)."),
+      .describe("Voice name from flow_voices for Kokoro/Google, or Fish Audio reference_id for cloned/library voices (leave blank for Fish default voice)."),
+    fish_model: z.enum(FISH_MODELS).optional().describe("Fish Audio model ('s3-pro' default, 's2.1-pro', 's2-pro')."),
     speed: z.number().min(0.5).max(2).optional().describe("Kokoro only: speaking speed, 1 = normal. 0.9 is a calmer narrator pace."),
     style: z.string().max(200).optional().describe("Delivery note for the 'gemini' engine, e.g. 'slowly and warmly'. Keep it to a few words: long notes make the model ramble. Words like 'quiet', 'hushed', 'soft' or 'close to the mic' make it WHISPER (no voiced sound at all); for a tense read that is still spoken, say e.g. 'full clear voice, uneasy'."),
   },
@@ -398,6 +400,7 @@ export const shapes = {
   },
   trash: { name: z.string().min(1).describe("Exact title of the item to move to Flow's Trash, as listed by flow_assets.") },
   set_key: { key: z.string().min(1).max(200) },
+  set_fish_key: { key: z.string().min(1).max(200) },
   discard: { path: z.string().min(1).describe("A saved film, still, narration or whole project folder inside the films folder, to move to this computer's bin (Mac Trash, Windows Recycle Bin).") },
   outputs: {},
   characters: {},
@@ -486,6 +489,7 @@ export interface Core {
   trash(a: Args<"trash">): Promise<unknown>;
   discard(a: Args<"discard">): Promise<unknown>;
   set_key(a: Args<"set_key">): Promise<unknown>;
+  set_fish_key(a: Args<"set_fish_key">): Promise<unknown>;
   continue_shot(a: Args<"continue_shot">): Promise<unknown>;
   agent(a: Args<"agent">): Promise<unknown>;
   outputs(): Promise<unknown>;
@@ -865,6 +869,9 @@ export class LocalCore implements Core {
   async set_key({ key }: Args<"set_key">) {
     return saveGeminiKey(key);
   }
+  async set_fish_key({ key }: Args<"set_fish_key">) {
+    return saveFishKey(key);
+  }
 
   voices = voicesHere;
   narrate = narrateHere;
@@ -879,10 +886,15 @@ export class LocalCore implements Core {
 export async function voicesHere() {
   // The panel words itself from these, so a PC never reads "this Mac".
   const place = { computer: COMPUTER, bin: BIN, platform: process.platform };
-  return { kokoro: KOKORO_VOICES, kokoro_ready: kokoroReady(), kokoro_mb: KOKORO_MB, gemini: GEMINI_VOICES, gemini_ready: Boolean(geminiKey()), place };
+  return {
+    kokoro: KOKORO_VOICES, kokoro_ready: kokoroReady(), kokoro_mb: KOKORO_MB,
+    gemini: GEMINI_VOICES, gemini_ready: Boolean(geminiKey()),
+    fish_ready: Boolean(fishKey()), fish_models: [...FISH_MODELS], fish_default_model: FISH_DEFAULT_MODEL,
+    place,
+  };
 }
 
-export async function narrateHere({ project, text, voice, engine, speed, style }: Args<"narrate">) {
+export async function narrateHere({ project, text, voice, engine, speed, style, fish_model }: Args<"narrate">) {
   const output_dir = projectDir(project);
   mkdirSync(output_dir, { recursive: true });
   const taken = readdirSync(output_dir).map((f) => Number(f.match(/^narration-(\d+)/)?.[1] ?? 0));
@@ -891,6 +903,10 @@ export async function narrateHere({ project, text, voice, engine, speed, style }
   if (engine === "kokoro") {
     const v = voice ?? KOKORO_DEFAULT_VOICE;
     return { output_dir, credits: 0, engine, voice: v, ...(await speakWithKokoro(line, v, target, speed)) };
+  }
+  if (engine === "fish") {
+    const v = voice?.trim() || "fish-default";
+    return { output_dir, credits: 0, engine, voice: v, ...(await speakWithFish(line, voice, target, fish_model ?? FISH_DEFAULT_MODEL)) };
   }
   const v = voice ?? "Charon";
   try {

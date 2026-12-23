@@ -324,7 +324,7 @@ server.registerTool(
   {
     title: "Record narration",
     description:
-      "Record narration as an .m4a, free. The default `engine: \"kokoro\"` is Kokoro, a voice that runs on this computer: no key, no daily limit, any length, 28 English voices (flow_voices lists them; default am_michael) and a `speed`. The first Kokoro take downloads the voice once (about 500 MB, its engine and model, a minute or two). `engine: \"gemini\"` uses Google AI Studio's text-to-speech (the same voices Flow has, a free key in ~/.flow-mcp/gemini-key, a daily limit, takes a short `style` note); if that limit is used up the line is recorded with Kokoro and the result says so. Neither costs credits. Record a whole narration in one take; flow_assemble can lay it over a film.",
+      "Record narration as an .m4a (0 Flow credits). Engines: 'kokoro' (default, local free, 28 English voices), 'gemini' (Google AI Studio TTS, free key), or 'fish' (Fish Audio, multilingual FR/AR/EN + cloned voices via reference_id + emotion tags, requires FISH_API_KEY in ~/.flow-mcp/fish-key).",
     inputSchema: shapes.narrate,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -335,7 +335,7 @@ server.registerTool(
   "flow_voices",
   {
     title: "List Flow voices",
-    description: "Narrator voices available for flow_narrate: Kokoro's (free, on this computer, with whether its model is downloaded yet) and Google AI Studio's (with whether a key is set up).",
+    description: "Narrator voices & engines available for flow_narrate: Kokoro (local free), Google AI Studio TTS, and Fish Audio (multilingual + cloned voices).",
     inputSchema: shapes.voices,
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },

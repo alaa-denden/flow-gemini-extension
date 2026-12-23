@@ -9,6 +9,7 @@
       "args": ["${extensionPath}/scripts/start-mcp.mjs"],
       "env": {
         "GEMINI_API_KEY": "${env:GEMINI_API_KEY}",
+        "FISH_API_KEY": "${env:FISH_API_KEY}",
         "FLOW_MCP_OUTPUT": "${env:FLOW_MCP_OUTPUT}",
         "FLOW_MCP_CHROME": "${env:FLOW_MCP_CHROME}",
         "FLOW_MCP_CDP_PORT": "${env:FLOW_MCP_CDP_PORT}"
@@ -18,8 +19,14 @@
   "settings": [
     {
       "name": "Google AI Studio API Key (Optional)",
-      "description": "Optional free key for Google AI Studio narration voices (Kokoro local voice works with no key).",
+      "description": "Optional free key for Google AI Studio narration voices and Gemini Vision Scan.",
       "envVar": "GEMINI_API_KEY",
+      "secure": true
+    },
+    {
+      "name": "Fish Audio API Key (Optional)",
+      "description": "Optional key for Fish Audio multilingual TTS (FR/AR/EN) and cloned voices.",
+      "envVar": "FISH_API_KEY",
       "secure": true
     },
     {
