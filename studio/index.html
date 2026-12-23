@@ -749,7 +749,7 @@ function renderNarrate() {
     : fish
       ? (VOICES.fish_ready
         ? "Fish Audio ready — multilingual FR/AR/EN, cloned voices via reference ID, and inline tags like [whisper] or [laugh]."
-        : `<b>Needs a Fish Audio API key.</b> Get one at <a href="https://fish.audio/app/api-keys/" target="_blank" rel="noopener">fish.audio/app/api-keys</a> and paste it below. Multilingual FR/AR/EN &amp; cloned voices.`)
+        : `<b>Needs a Fish Audio API key.</b> Get one at <a href="https://fish.audio/app/api-keys/" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline">fish.audio/app/api-keys</a> and paste it below. Multilingual FR/AR/EN &amp; cloned voices.`)
       : VOICES.gemini_ready
         ? "Google's own text-to-speech — the same voices Flow uses, free on the AI Studio tier with a daily limit, and no Flow credits. If the limit runs out, the take is recorded with Kokoro."
         : `<b>Needs a free key.</b> Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and paste it below. Same voices as Flow, free, no length limit.`;
@@ -1122,7 +1122,7 @@ function estimate() {
   } else {
     const narrateCost = "Free";
     $("#estNum").textContent = { cast: "Free", narrate: narrateCost, restyle: "≈ 20 credits", cut: "Free", library: "Free" }[tab] ?? "";
-    $("#estSub").textContent = { cast: "characters cost nothing", narrate: S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
+    $("#estSub").textContent = { cast: "characters cost nothing", narrate: S.narrate.engine === "fish" ? "Fish Audio (multilingual)" : S.narrate.engine === "gemini" ? "Google AI Studio, free" : `Kokoro, on ${PLACE.computer}`, restyle: "use Restyle clip", cut: "use Assemble film", library: "downloads cost nothing" }[tab] ?? "";
     btn.disabled = true;
   }
 }
