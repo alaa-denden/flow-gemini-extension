@@ -182,8 +182,8 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
   <div id="hint"></div>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="quick" class="on">Image<small>quick create</small></button>
-    <button data-tab="cast">Cast<small>characters</small></button>
+    <a href="/images" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px;border-radius:10px;border:1px solid #38BDF8;background:rgba(56,189,248,0.12);color:#38BDF8;text-decoration:none;font-weight:700;font-size:13px;line-height:1.15;margin-right:4px">Images Studio<small style="font-size:10px;font-weight:500;color:#BAE6FD">separate page ↗</small></a>
+    <button data-tab="cast" class="on">Cast<small>characters</small></button>
     <button data-tab="frames">Frames<small>still images</small></button>
     <button data-tab="shots">Shots<small>video clips</small></button>
     <button data-tab="narrate">Voice<small>narration</small></button>
@@ -195,29 +195,8 @@ audio{width:100%;margin-top:8px;filter:invert(1) hue-rotate(180deg)}
 
   <div class="cols">
     <main>
-      <!-- QUICK IMAGE -->
-      <section class="panel on" data-panel="quick">
-        <div class="step">Quick create</div>
-        <h2>Image <small>free · 0 credits</small></h2>
-        <p class="lede">Generate standalone images fast — write a prompt, pick your model, aspect ratio, how many images to create, and download quality (1K original or 2K upscaled).</p>
-        <div class="card">
-          <label class="f" for="q_prompt">Prompt</label>
-          <textarea id="q_prompt" style="min-height:110px" placeholder="A minimalist ceramic espresso cup on dark volcanic stone, soft morning window light, 85mm lens, shallow depth of field"></textarea>
-          <div class="grid2" style="margin-top:8px">
-            <div><label class="f" for="q_model">Model</label><select id="q_model"></select></div>
-            <div><label class="f" for="q_aspect">Format (aspect ratio)</label><select id="q_aspect"></select></div>
-          </div>
-          <div class="grid2">
-            <div><label class="f">How many images</label><div class="seg" data-seg="q_variants"></div></div>
-            <div><label class="f">Quality · 2K upscale is free</label><div class="seg" data-seg="q_quality"></div></div>
-          </div>
-          <label class="f" for="q_project">Save to folder</label><input type="text" id="q_project" placeholder="QuickImages">
-          <div class="phrase" id="q_note"></div>
-        </div>
-      </section>
-
       <!-- CAST -->
-      <section class="panel" data-panel="cast">
+      <section class="panel on" data-panel="cast">
         <div class="step">Step 1</div>
         <h2>Cast</h2>
         <p class="lede">Make a character once and every scene can reuse it. Flow draws the portrait from your description, then locks that exact design into any frame or clip that references it.</p>
@@ -490,8 +469,7 @@ const IMAGE_MODELS = [
 ];
 const CLASSIC_SHAPES = new Set(["16:9", "9:16", "4:3", "3:4", "1:1"]);
 const DEFAULTS = {
-  tab: "quick",
-  quick: { project: "QuickImages", model: "", aspect: "16:9", variants: 2, quality: "original", prompt: "" },
+  tab: "cast",
   frames: { project: "MyFilm", model: "", aspect: "16:9", variants: 1, quality: "original", engine: "exact", scenes: [blank()] },
   shots: { project: "MyFilm", model: "Omni 1.2 Flash", aspect: "16:9", duration: 8, resolution: "720p", variants: 1, quality: "original", max: 25, scenes: [blank()] },
   narrate: { project: "MyFilm", engine: "kokoro", kokoroVoice: "am_michael", speed: 100, geminiVoice: "Charon", text: "", style: "" },
@@ -499,8 +477,8 @@ const DEFAULTS = {
   captions: { video: null, style: "bold", position: "bottom", size: 100, colors: {}, text: "" },
 };
 const S = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getItem("flow-studio-v2") || "{}"));
-S.quick = Object.assign(structuredClone(DEFAULTS.quick), S.quick || {});
 S.frames = Object.assign(structuredClone(DEFAULTS.frames), S.frames || {});
+if (S.tab === "quick") S.tab = "cast";
 const save = () => localStorage.setItem("flow-studio-v2", JSON.stringify(S));
 if (!["kokoro", "gemini"].includes(S.narrate.engine)) S.narrate.engine = "kokoro"; // the computer-voice engine is gone
 if (!VIDEO_COST[S.shots.model]) S.shots.model = DEFAULTS.shots.model; // Omni 1.1, Veo Fast and Veo Quality left Flow on 2026-12-05
@@ -532,8 +510,6 @@ const DURATIONS = [4, 6, 8, 10, 12, 15];
 // which is the model stills use anyway.
 const FRAME_SHAPES = [["16:9", "Widescreen"], ["9:16", "Stories"], ["1:1", "Profile"], ["4:3", "TV"], ["3:4", "Portrait"], ["3:2", "Photo"], ["2:3", "Poster"], ["5:4", "Print"], ["4:5", "Social"], ["21:9", "Cinematic"], ["4:1", "Panoramic"], ["1:4", "Tall banner"], ["8:1", "Wide banner"], ["1:8", "Skyscraper"]];
 const SEGS = {
-  q_variants: { get: () => S.quick.variants, set: (v) => (S.quick.variants = +v), opts: [1, 2, 3, 4] },
-  q_quality: { get: () => S.quick.quality, set: (v) => (S.quick.quality = v), opts: ["original", "upscaled"], labels: { original: "1K · Original", upscaled: "2K · Upscaled" } },
   f_variants: { get: () => S.frames.variants, set: (v) => (S.frames.variants = +v), opts: [1, 2, 3, 4] },
   f_quality: { get: () => S.frames.quality, set: (v) => (S.frames.quality = v), opts: ["original", "upscaled"], labels: { original: "1K · Original", upscaled: "2K · Upscaled" } },
   f_engine: { get: () => S.frames.engine, set: (v) => (S.frames.engine = v), opts: ["exact", "agent"], labels: { exact: "One by one", agent: "Flow agent · all at once" } },
@@ -1088,13 +1064,8 @@ const sceneCost = (sc) => {
 function estimate() {
   const tab = S.tab;
   const btn = $("#roll");
-  btn.textContent = tab === "shots" ? "Roll" : tab === "frames" ? "Render" : tab === "quick" ? "Generate" : "Roll";
-  if (tab === "quick") {
-    const ok = Boolean(S.quick.prompt.trim()) && quickCompatOk();
-    $("#estNum").textContent = "0 credits";
-    $("#estSub").textContent = `${S.quick.variants} image(s) · ${S.quick.quality === "upscaled" ? "2K upscaled" : "1K original"}`;
-    btn.disabled = busy || !ok;
-  } else if (tab === "frames") {
+  btn.textContent = tab === "shots" ? "Roll" : tab === "frames" ? "Render" : "Roll";
+  if (tab === "frames") {
     const ready = S.frames.scenes.filter((s) => s.prompt.trim()).length;
     $("#estNum").textContent = "0 credits";
     $("#estSub").textContent = `${ready} frame(s) ready · images are free`;
@@ -1112,51 +1083,7 @@ function estimate() {
     btn.disabled = true;
   }
 }
-function quickCompatOk() {
-  const m = S.quick.model || "";
-  if (m && !/nano banana\s*(3|2\.1)/i.test(m) && !CLASSIC_SHAPES.has(S.quick.aspect)) return false;
-  return true;
-}
-function renderQuick() {
-  if (!$("#q_model")) return;
-  $("#q_model").innerHTML = IMAGE_MODELS.map(([v, label]) => `<option value="${esc(v)}" ${v === S.quick.model ? "selected" : ""}>${esc(label)}</option>`).join("");
-  $("#q_aspect").innerHTML = FRAME_SHAPES.map(([r, name]) => `<option value="${r}" ${r === S.quick.aspect ? "selected" : ""}>${r} ${name}</option>`).join("");
-  if (!$("#q_project").value) $("#q_project").value = S.quick.project;
-  if ($("#q_prompt").value !== S.quick.prompt) $("#q_prompt").value = S.quick.prompt;
-  const note = $("#q_note");
-  if (!quickCompatOk()) {
-    note.textContent = `⚠ ${S.quick.aspect} requires Nano Banana 3 (default) or Nano Banana 2.1 — switch model or pick 16:9, 9:16, 4:3, 3:4, or 1:1.`;
-    note.style.color = "var(--bad)";
-  } else {
-    note.style.color = "";
-    note.textContent = S.quick.quality === "upscaled"
-      ? "2K upscaled fetches Flow's free 2K upscale after generation (slower; availability depends on your Google AI plan)."
-      : "1K original downloads immediately at Flow's standard image resolution (0 credits).";
-  }
-}
-async function runQuickImage() {
-  if (!guard()) return;
-  const prompt = S.quick.prompt.trim();
-  if (!prompt) { toast("Write a prompt first.", true); return; }
-  if (!quickCompatOk()) { toast("Selected model does not support that aspect ratio.", true); return; }
-  const scene = {
-    prompt,
-    type: "image",
-    aspect_ratio: S.quick.aspect,
-    variants: S.quick.variants,
-    download_quality: S.quick.quality,
-    max_credits: 0,
-    ...(S.quick.model ? { model: S.quick.model } : {}),
-  };
-  try {
-    await api("generate", { project: S.quick.project.trim() || "QuickImages", scenes: [scene] });
-    toast(`Queued ${S.quick.variants} image(s) — ${S.quick.quality === "upscaled" ? "2K" : "1K"}`);
-    poll(true);
-    loadGallery((S.quick.project.trim() || "QuickImages").replace(/[^\w.-]+/g, "_"));
-  } catch (err) { toast(err.message, true); }
-}
 $("#roll").onclick = async () => {
-  if (S.tab === "quick") return runQuickImage();
   if (!guard()) return;
   const group = S.tab === "shots" ? "shots" : "frames";
   const cfg = S[group], video = group === "shots";
@@ -1193,7 +1120,7 @@ async function loadGallery(prefer) {
   renderGallery(); renderTakes();
 }
 // Which saved files each tab's gallery shows. Shots uses stills as first and last frames as well as clips.
-const GALLERY_KINDS = { quick: ["image"], cast: ["image"], frames: ["image"], shots: ["video", "image"], restyle: ["video"], cut: ["video"], captions: ["video"] };
+const GALLERY_KINDS = { cast: ["image"], frames: ["image"], shots: ["video", "image"], restyle: ["video"], cut: ["video"], captions: ["video"] };
 // How to name this computer and its bin. Starts with the Mac wording and is replaced by what the server reports, so a
 // PC says "this PC" and "the Recycle Bin".
 let PLACE = { computer: "this Mac", bin: "the Mac's Trash", binShort: "Mac Trash", platform: "darwin" };
@@ -1286,7 +1213,7 @@ function renderAll() {
   $("#s_model").innerHTML = Object.keys(VIDEO_COST).map((m) => `<option ${m === S.shots.model ? "selected" : ""}>${m}</option>`).join("");
   $("#f_model").innerHTML = IMAGE_MODELS.map(([v, label]) => `<option value="${esc(v)}" ${v === S.frames.model ? "selected" : ""}>${esc(label)}</option>`).join("");
   $("#f_aspect").innerHTML = FRAME_SHAPES.map(([r, name]) => `<option value="${r}" ${r === S.frames.aspect ? "selected" : ""}>${r} ${name}</option>`).join("");
-  renderQuick(); renderSegs(); renderScenes(); renderCast(); renderNarrate();
+  renderSegs(); renderScenes(); renderCast(); renderNarrate();
   const mus = $('[data-slot="music"]'), vo = $('[data-slot="voiceover"]');
   if (mus) mus.outerHTML = slotHtml("music", 0, S.cut.music, "Music track");
   if (vo) vo.outerHTML = slotHtml("voiceover", 0, S.cut.voiceover, "Narration");
@@ -1298,10 +1225,6 @@ function renderAll() {
 $("#s_model").addEventListener("change", (e) => { S.shots.model = e.target.value; save(); renderAll(); });
 $("#f_model").addEventListener("change", (e) => { S.frames.model = e.target.value; save(); renderAll(); });
 $("#f_aspect").addEventListener("change", (e) => { S.frames.aspect = e.target.value; save(); renderAll(); });
-$("#q_model").addEventListener("change", (e) => { S.quick.model = e.target.value; save(); renderAll(); });
-$("#q_aspect").addEventListener("change", (e) => { S.quick.aspect = e.target.value; save(); renderAll(); });
-$("#q_prompt").addEventListener("input", (e) => { S.quick.prompt = e.target.value; save(); estimate(); });
-$("#q_project").addEventListener("input", (e) => { S.quick.project = e.target.value; save(); });
 for (const [id, path] of [["f_project", "frames"], ["s_project", "shots"], ["n_project", "narrate"], ["c_project", "cut"]])
   $("#" + id).addEventListener("input", (e) => { S[path].project = e.target.value; save(); });
 (async () => {

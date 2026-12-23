@@ -12,6 +12,7 @@ export const PORT = Number(process.env.FLOW_MCP_PORT ?? 8787);
 export const TOKEN_FILE = join(HOME_DIR, "token");
 const UPLOAD_DIR = join(HOME_DIR, "uploads");
 const STUDIO_HTML = fileURLToPath(new URL("../studio/index.html", import.meta.url));
+const IMAGES_HTML = fileURLToPath(new URL("../studio/images.html", import.meta.url));
 const MAX_UPLOAD = 200 * 1024 * 1024;
 
 const MIME: Record<string, string> = {
@@ -78,6 +79,10 @@ export async function startServer(core: Core): Promise<ServerRole> {
       if (req.method === "GET" && url.pathname === "/") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
         return res.end(readFileSync(STUDIO_HTML, "utf8").replace("__FLOW_TOKEN__", token));
+      }
+      if (req.method === "GET" && (url.pathname === "/images" || url.pathname === "/images/")) {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        return res.end(readFileSync(IMAGES_HTML, "utf8").replace("__FLOW_TOKEN__", token));
       }
 
       const given = req.headers["x-flow-token"] ?? url.searchParams.get("token");

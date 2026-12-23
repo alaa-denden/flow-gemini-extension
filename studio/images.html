@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Images Studio · Flow</title>
+<style>
+  :root {
+    --bg: #0B0E14;
+    --panel: #111622;
+    --card: #151C2B;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(56, 189, 248, 0.42);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --cyan: #38BDF8;
+    --cyan-dim: rgba(56, 189, 248, 0.12);
+    --amber: #F59E0B;
+    --ok: #34D399;
+    --bad: #F87171;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px;
+    background: rgba(11, 14, 20, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand h1 { font-size: 20px; letter-spacing: 0.04em; font-weight: 800; }
+  .brand h1 span { color: var(--cyan); }
+  .navlink {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+    background: var(--panel);
+    transition: border-color .15s, color .15s;
+  }
+  .navlink:hover { border-color: var(--border-strong); color: var(--text); }
+  .pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.bad { background: var(--bad); }
+  .dot.busy { background: var(--amber); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: 0.4; } }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(380px, 470px) 1fr;
+    gap: 20px;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .panel h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel h2 small { font-size: 11.5px; color: var(--cyan); text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 4px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 14px;
+  }
+  .mode-switch button {
+    padding: 8px 10px; border-radius: 7px; border: 0; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .mode-switch button.on { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-strong); }
+
+  label.lbl {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); margin: 12px 0 6px; font-weight: 600;
+  }
+  textarea, input[type="text"], select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    transition: border-color .15s;
+  }
+  textarea:focus, input:focus, select:focus { border-color: var(--cyan); }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .seg { display: flex; gap: 4px; background: var(--bg); padding: 4px; border: 1px solid var(--border); border-radius: 10px; }
+  .seg button {
+    flex: 1; padding: 7px 6px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .seg button.on { background: #E2E8F0; color: #0B0E14; }
+
+  .refs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .ref-chip {
+    position: relative; display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px 4px 4px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border-strong); font-size: 12.5px;
+    max-width: 190px;
+  }
+  .ref-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+  .ref-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ref-chip button {
+    border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px;
+  }
+  .ref-chip button:hover { color: var(--bad); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--card); color: var(--text);
+    padding: 9px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    transition: border-color .15s, background .15s, opacity .15s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary {
+    width: 100%; margin-top: 14px; padding: 13px 16px;
+    background: linear-gradient(135deg, #0EA5E9, #2563EB);
+    border: 0; color: #fff; font-size: 15px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25);
+  }
+  .btn.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.danger { border-color: rgba(248, 113, 113, 0.45); color: var(--bad); }
+  .btn.chip { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+
+  .note {
+    margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+    background: rgba(15, 23, 42, 0.7); border: 1px dashed var(--border);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .note.warn { border-color: rgba(248, 113, 113, 0.55); color: #FCA5A5; }
+  .editing-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; margin-bottom: 10px; border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
+    font-size: 12.5px; color: #FDE68A;
+  }
+
+  .cast-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .char-drawer {
+    margin-top: 10px; padding: 12px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+  }
+  .queue-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .job {
+    padding: 10px 12px; border-radius: 10px; background: var(--bg);
+    border: 1px solid var(--border); font-size: 12.5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .job b { font-weight: 700; }
+  .job small { display: block; color: var(--muted); }
+  .job .st { text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+  .st.done { color: var(--ok); }
+  .st.failed { color: var(--bad); }
+  .st.running { color: var(--amber); }
+
+  .gal-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .gal-top select { max-width: 260px; }
+  .grid-gal {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .img-card {
+    position: relative; border-radius: 12px; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--border);
+    cursor: pointer; transition: transform .15s, border-color .15s;
+  }
+  .img-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .img-card img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+  .img-card .cap {
+    padding: 8px 10px; font-size: 12px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .img-card .hover-acts {
+    position: absolute; top: 8px; right: 8px; display: flex; gap: 5px;
+    opacity: 0; transition: opacity .15s;
+  }
+  .img-card:hover .hover-acts { opacity: 1; }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 28px 12px; text-align: center; }
+
+  dialog {
+    margin: auto; max-width: 920px; width: calc(100vw - 32px);
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 16px;
+    padding: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  }
+  dialog::backdrop { background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
+  .dlg-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 780px) { .dlg-grid { grid-template-columns: 1fr; } }
+  .dlg-grid img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: var(--bg); }
+  .dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  #toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 60;
+    padding: 11px 16px; border-radius: 10px;
+    background: #1E293B; border: 1px solid var(--border-strong);
+    font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.bad { border-color: var(--bad); color: #FECACA; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>IMAGES <span>STUDIO</span></h1>
+    <a class="navlink" href="/">← Film Studio</a>
+  </div>
+  <div class="pills">
+    <span class="pill" id="stPill"><i class="dot" id="stDot"></i><span id="stText">Connecting…</span></span>
+    <span class="pill" id="crPill">— credits</span>
+  </div>
+</header>
+
+<main>
+  <!-- COMPOSER -->
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div class="panel">
+      <h2>Create Images <small>0 credits · Google Flow</small></h2>
+
+      <div class="mode-switch" id="modeSwitch">
+        <button type="button" data-mode="single" class="on">Single / Edit (1–4)</button>
+        <button type="button" data-mode="batch">Bulk Batch (up to 50)</button>
+      </div>
+
+      <div id="editBanner" class="editing-banner" hidden>
+        <span id="editBannerText">Editing image via reference</span>
+        <button type="button" class="btn small" id="clearEdit">Clear</button>
+      </div>
+
+      <label class="lbl" for="prompt">
+        <span id="promptLabel">Prompt</span>
+        <span id="promptCount" style="color:var(--cyan);font-family:var(--mono)"></span>
+      </label>
+      <textarea id="prompt" placeholder="Describe your image clearly: subject, pose, environment, lighting, lens, style…"></textarea>
+
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="model">Model</label>
+          <select id="model"></select>
+        </div>
+        <div>
+          <label class="lbl" for="aspect">Format</label>
+          <select id="aspect"></select>
+        </div>
+      </div>
+
+      <div class="grid2" id="singleOpts">
+        <div>
+          <label class="lbl">Count</label>
+          <div class="seg" id="variantsSeg"></div>
+        </div>
+        <div>
+          <label class="lbl">Quality (free)</label>
+          <div class="seg" id="qualitySeg"></div>
+        </div>
+      </div>
+
+      <label class="lbl">
+        <span>References & Characters (max 3)</span>
+        <button type="button" class="btn small" id="toggleNewChar">+ New Character</button>
+      </label>
+      <div class="refs-row" id="refsRow"></div>
+      <div class="refs-row" style="margin-top:8px">
+        <label class="btn small" style="cursor:pointer">
+          ↑ Upload reference
+          <input type="file" id="refUpload" accept="image/*" hidden />
+        </label>
+        <button type="button" class="btn small" id="loadCharsBtn">↻ Load characters</button>
+      </div>
+      <div class="cast-bar" id="castBar"></div>
+
+      <div class="char-drawer" id="newCharBox" hidden>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--cyan)">Create reusable Flow character (0 credits)</div>
+        <div class="grid2">
+          <input type="text" id="chName" placeholder="Name (e.g. Atlas)" />
+          <input type="text" id="chMood" placeholder="Personality (optional)" />
+        </div>
+        <textarea id="chDesc" style="min-height:66px;margin-top:8px" placeholder="Full look description: face, hair, clothes, style…"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button type="button" class="btn small" id="chCreateBtn">Create character</button>
+          <button type="button" class="btn small" id="chCancelBtn">Cancel</button>
+        </div>
+      </div>
+
+      <label class="lbl" for="project">Save to folder</label>
+      <input type="text" id="project" placeholder="Images" />
+
+      <div class="note" id="compatNote"></div>
+      <button type="button" class="btn primary" id="goBtn">Generate Image (0 credits)</button>
+    </div>
+
+    <div class="panel">
+      <h2>Queue <small id="qSummary">idle</small></h2>
+      <div class="queue-list" id="queueList"><div class="empty" style="padding:12px">No active jobs.</div></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="panel">
+    <h2>Gallery <small id="galCount">0 images</small></h2>
+    <div class="gal-top">
+      <select id="galProject"></select>
+      <button type="button" class="btn small" id="galRefresh">↻ Refresh</button>
+      <button type="button" class="btn small danger" id="galTrash">Move folder to Recycle Bin</button>
+    </div>
+    <div class="grid-gal" id="galGrid"><div class="empty">Generated images will appear here. Click any image to inspect, edit with a prompt, or reuse as a reference.</div></div>
+  </section>
+</main>
+
+<dialog id="imgDlg">
+  <div class="dlg-grid">
+    <img id="dlgImg" src="" alt="" />
+    <div>
+      <h3 id="dlgTitle" style="font-size:16px;word-break:break-all;margin-bottom:6px"></h3>
+      <p id="dlgPath" style="font-size:12px;color:var(--muted);word-break:break-all;margin-bottom:12px"></p>
+
+      <label class="lbl" for="dlgEditPrompt">Edit / iterate this image (via Nano Banana 3)</label>
+      <textarea id="dlgEditPrompt" style="min-height:92px" placeholder="e.g. Keep the exact subject and composition, change the background to a sunset Tokyo street with warm bokeh lights"></textarea>
+      <p class="note" style="margin-top:6px">Google Flow uses Nano Banana 3 (not DALL-E 3). Clicking <b>Apply edit</b> attaches this image as Reference #1 and queues a new edit (0 credits).</p>
+
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="dlgApplyEdit" style="border-color:var(--cyan);color:var(--cyan)">✎ Apply edit (0 cr)</button>
+        <button type="button" class="btn" id="dlgUseRef">+ Use as reference</button>
+        <a class="btn" id="dlgDownload" download>↓ Download</a>
+        <button type="button" class="btn danger" id="dlgDelete">Trash</button>
+        <button type="button" class="btn" id="dlgClose">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+const TOKEN = "__FLOW_TOKEN__";
+const LIVE = !TOKEN.startsWith("__");
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mediaUrl = (p) => `/media?path=${encodeURIComponent(p)}&token=${encodeURIComponent(TOKEN)}`;
+
+const IMAGE_MODELS = [
+  ["", "Auto (Nano Banana 3)"],
+  ["Nano Banana 3", "Nano Banana 3"],
+  ["Nano Banana 2.1", "Nano Banana 2.1"],
+  ["Nano Banana Pro", "Nano Banana Pro (classic)"],
+  ["Imagen 4", "Imagen 4 (classic)"],
+];
+const SHAPES = [
+  ["16:9", "Widescreen"], ["9:16", "Stories"], ["1:1", "Square"], ["4:3", "TV"], ["3:4", "Portrait"],
+  ["3:2", "Photo"], ["2:3", "Poster"], ["5:4", "Print"], ["4:5", "Social"], ["21:9", "Cinematic"],
+  ["4:1", "Panoramic"], ["1:4", "Tall banner"], ["8:1", "Wide banner"], ["1:8", "Skyscraper"],
+];
+const CLASSIC = new Set(["16:9", "9:16", "4:3", "3:4", "1:1"]);
+
+const state = Object.assign({
+  mode: "single",
+  prompt: "",
+  model: "",
+  aspect: "16:9",
+  variants: 2,
+  quality: "original",
+  project: "Images",
+  refs: [],
+  editingLabel: "",
+}, JSON.parse(localStorage.getItem("flow-images-studio-v1") || "{}"));
+state.refs = Array.isArray(state.refs) ? state.refs.slice(0, 3) : [];
+const save = () => localStorage.setItem("flow-images-studio-v1", JSON.stringify(state));
+
+let CAST = [], GAL = [], JOBS = [], activeImg = null, pollTimer = null;
+
+function toast(msg, bad = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = `show${bad ? " bad" : ""}`;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.className = ""), 3400);
+}
+
+async function api(method, body = {}) {
+  const res = await fetch(`/api/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-flow-token": TOKEN },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function batchPrompts() {
+  return state.prompt
+    .split(/\n\s*\n+/)
+    .map((s) => s.replace(/^\d+[.)]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 50);
+}
+
+function compatOk() {
+  if (state.mode === "batch") return true;
+  if (state.model && !/nano banana\s*(3|2\.1)/i.test(state.model) && !CLASSIC.has(state.aspect)) return false;
+  return true;
+}
+
+function renderComposer() {
+  $("#model").innerHTML = IMAGE_MODELS.map(([v, l]) => `<option value="${esc(v)}" ${v === state.model ? "selected" : ""}>${esc(l)}</option>`).join("");
+  $("#aspect").innerHTML = SHAPES.map(([v, l]) => `<option value="${v}" ${v === state.aspect ? "selected" : ""}>${v} ${l}</option>`).join("");
+  $("#model").disabled = state.mode === "batch";
+  $("#variantsSeg").innerHTML = [1, 2, 3, 4].map((n) => `<button type="button" data-v="${n}" class="${state.variants === n ? "on" : ""}">${n}</button>`).join("");
+  $("#qualitySeg").innerHTML = [["original", "1K"], ["upscaled", "2K"]].map(([v, l]) => `<button type="button" data-q="${v}" class="${state.quality === v ? "on" : ""}">${l}</button>`).join("");
+  $("#singleOpts").style.display = "grid";
+  $("#variantsSeg").querySelectorAll("button").forEach((b) => (b.disabled = state.mode === "batch"));
+  $("#variantsSeg").style.opacity = state.mode === "batch" ? "0.45" : "1";
+
+  document.querySelectorAll("#modeSwitch button").forEach((b) => b.classList.toggle("on", b.dataset.mode === state.mode));
+  if ($("#prompt").value !== state.prompt) $("#prompt").value = state.prompt;
+  if ($("#project").value !== state.project) $("#project").value = state.project;
+
+  $("#editBanner").hidden = !state.editingLabel;
+  $("#editBannerText").textContent = `Editing from: ${state.editingLabel}`;
+
+  if (state.mode === "batch") {
+    const n = batchPrompts().length;
+    $("#promptLabel").textContent = "Prompts (blank line between each, max 50)";
+    $("#promptCount").textContent = `${n} prompt(s)`;
+    $("#goBtn").textContent = n ? `Generate ${n} Batch Images (0 credits)` : "Add prompts to generate";
+    $("#goBtn").disabled = n === 0;
+    $("#compatNote").className = "note";
+    $("#compatNote").textContent = "Bulk Batch uses Flow's parallel Agent mode (0 credits) — renders up to 50 images in parallel and downloads them as one ZIP. References attached below are passed once to the agent.";
+  } else {
+    $("#promptLabel").textContent = "Prompt";
+    $("#promptCount").textContent = "";
+    const ok = compatOk();
+    $("#compatNote").className = ok ? "note" : "note warn";
+    $("#compatNote").textContent = !ok
+      ? `${state.aspect} requires Nano Banana 3 (default) or Nano Banana 2.1 — change model or choose a classic ratio (16:9, 9:16, 4:3, 3:4, 1:1).`
+      : state.quality === "upscaled"
+        ? "2K Upscaled downloads Flow's free 2K upscale (slower; depends on your Google AI plan)."
+        : "1K Original downloads immediately at Flow's standard image resolution (0 credits).";
+    $("#goBtn").textContent = `Generate ${state.variants} Image${state.variants > 1 ? "s" : ""} (0 credits)`;
+    $("#goBtn").disabled = !state.prompt.trim() || !ok;
+  }
+
+  $("#refsRow").innerHTML = state.refs.map((r, i) => `
+    <div class="ref-chip">
+      ${r.path ? `<img src="${mediaUrl(r.path)}" alt="" />` : ""}
+      <span title="${esc(r.label)}">${r.asset ? "★ " : ""}${esc(r.label)}</span>
+      <button type="button" data-rmref="${i}" aria-label="Remove">×</button>
+    </div>
+  `).join("") || `<span style="font-size:12.5px;color:var(--muted)">No references attached yet.</span>`;
+
+  $("#castBar").innerHTML = CAST.map((c) => `
+    <button type="button" class="btn chip" data-addchar="${esc(c.name)}">+ ${esc(c.name)}</button>
+  `).join("");
+}
+
+function addRef(ref) {
+  if (state.refs.length >= 3) { toast("Flow accepts at most 3 references per generation.", true); return; }
+  if (state.refs.some((r) => (ref.asset && r.asset === ref.asset) || (ref.path && r.path === ref.path))) return;
+  state.refs.push(ref);
+  save(); renderComposer();
+}
+
+async function loadCharacters() {
+  if (!LIVE) return;
+  try {
+    const out = await api("characters");
+    CAST = Array.isArray(out) ? out : [];
+    renderComposer();
+    toast(CAST.length ? `Loaded ${CAST.length} character(s).` : "No characters in this Flow project yet.");
+  } catch (err) { toast(err.message, true); }
+}
+
+async function loadGallery(prefer) {
+  if (!LIVE) return;
+  try {
+    GAL = (await api("outputs")).projects || [];
+  } catch { return; }
+  const sel = $("#galProject");
+  const want = prefer || sel.value || state.project.replace(/[^\w.-]+/g, "_");
+  sel.innerHTML = GAL.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} (${p.files.filter((f) => f.kind === "image").length})</option>`).join("") || `<option value="">No folders yet</option>`;
+  if (GAL.some((p) => p.name === want)) sel.value = want;
+  renderGallery();
+}
+
+function renderGallery() {
+  const proj = GAL.find((p) => p.name === $("#galProject").value);
+  const imgs = (proj?.files || []).filter((f) => f.kind === "image");
+  $("#galCount").textContent = `${imgs.length} image${imgs.length === 1 ? "" : "s"}`;
+  if (!imgs.length) {
+    $("#galGrid").innerHTML = `<div class="empty">No images saved in this folder yet. Generate one on the left!</div>`;
+    return;
+  }
+  $("#galGrid").innerHTML = imgs.map((f, i) => `
+    <div class="img-card" data-imgidx="${i}">
+      <img loading="lazy" src="${mediaUrl(f.path)}" alt="${esc(f.name)}" />
+      <div class="hover-acts">
+        <button type="button" class="btn small" data-quickedit="${i}">Edit</button>
+        <button type="button" class="btn small" data-quickref="${i}">Ref</button>
+      </div>
+      <div class="cap">${esc(f.name)}</div>
+    </div>
+  `).join("");
+}
+
+function openImageModal(img) {
+  activeImg = img;
+  $("#dlgImg").src = mediaUrl(img.path);
+  $("#dlgTitle").textContent = img.name;
+  $("#dlgPath").textContent = img.path;
+  $("#dlgDownload").href = mediaUrl(img.path);
+  $("#dlgDownload").download = img.name;
+  $("#dlgEditPrompt").value = "";
+  $("#imgDlg").showModal();
+}
+
+function startEditFrom(img, customInstruction = "") {
+  state.mode = "single";
+  state.refs = [{ path: img.path, label: img.name }];
+  state.editingLabel = img.name;
+  state.prompt = customInstruction || `Edit the attached image: keep the exact subject and style, and `;
+  save(); renderComposer();
+  $("#prompt").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderJobs() {
+  const active = JOBS.filter((j) => j.status === "queued" || j.status === "running").length;
+  $("#qSummary").textContent = active ? `${active} running` : JOBS.length ? `${JOBS.length} recent` : "idle";
+  if (!JOBS.length) {
+    $("#queueList").innerHTML = `<div class="empty" style="padding:12px">No active jobs.</div>`;
+    return;
+  }
+  $("#queueList").innerHTML = JOBS.slice(-6).reverse().map((j) => `
+    <div class="job">
+      <div style="min-width:0">
+        <b>${esc(j.project || j.id)}</b>
+        <small>${esc((j.error || j.note || j.scene_summary || `${j.status}`).slice(0, 120))}</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <span class="st ${esc(j.status)}">${esc(j.status)}</span>
+        ${j.status === "queued" ? `<button class="btn small" data-cancel="${esc(j.id)}">Cancel</button>` : ""}
+        ${j.status === "failed" ? `<button class="btn small" data-retry="${esc(j.id)}">Retry</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+async function poll() {
+  if (!LIVE) { $("#stText").textContent = "Offline"; return; }
+  clearTimeout(pollTimer);
+  try {
+    const s = await api("status", { detailed: false });
+    const f = s.flow || {};
+    $("#stDot").className = `dot ${f.signedIn && f.inProject ? "ok" : "bad"}`;
+    $("#stText").textContent = f.signedIn ? (f.inProject ? "Ready" : "Open a Flow project") : "Sign in required";
+    if (typeof f.credits_remaining === "number") $("#crPill").textContent = `${f.credits_remaining.toLocaleString()} credits`;
+    JOBS = s.jobs || [];
+    renderJobs();
+    const busy = JOBS.some((j) => j.status === "queued" || j.status === "running");
+    if (poll._wasBusy && !busy) loadGallery();
+    poll._wasBusy = busy;
+    pollTimer = setTimeout(poll, busy ? 3000 : 12000);
+  } catch {
+    $("#stDot").className = "dot bad";
+    $("#stText").textContent = "Server offline";
+    pollTimer = setTimeout(poll, 5000);
+  }
+}
+
+/* Events */
+$("#modeSwitch").onclick = (e) => {
+  const b = e.target.closest("button[data-mode]"); if (!b) return;
+  state.mode = b.dataset.mode; save(); renderComposer();
+};
+$("#prompt").oninput = (e) => { state.prompt = e.target.value; save(); renderComposer(); };
+$("#model").onchange = (e) => { state.model = e.target.value; save(); renderComposer(); };
+$("#aspect").onchange = (e) => { state.aspect = e.target.value; save(); renderComposer(); };
+$("#project").oninput = (e) => { state.project = e.target.value; save(); };
+$("#variantsSeg").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; state.variants = +b.dataset.v; save(); renderComposer(); };
+$("#qualitySeg").onclick = (e) => { const b = e.target.closest("button[data-q]"); if (!b) return; state.quality = b.dataset.q; save(); renderComposer(); };
+$("#clearEdit").onclick = () => { state.editingLabel = ""; state.refs = []; save(); renderComposer(); };
+
+$("#refsRow").onclick = (e) => {
+  const b = e.target.closest("button[data-rmref]"); if (!b) return;
+  state.refs.splice(+b.dataset.rmref, 1); save(); renderComposer();
+};
+$("#castBar").onclick = (e) => {
+  const b = e.target.closest("button[data-addchar]"); if (!b) return;
+  addRef({ asset: b.dataset.addchar, label: b.dataset.addchar });
+};
+$("#loadCharsBtn").onclick = loadCharacters;
+
+$("#refUpload").onchange = async (e) => {
+  const file = e.target.files?.[0]; if (!file) return;
+  try {
+    const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
+      method: "POST",
+      headers: { "x-flow-token": TOKEN },
+      body: file,
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || "Upload failed");
+    addRef({ path: out.path, label: file.name });
+    toast(`Added reference: ${file.name}`);
+  } catch (err) { toast(err.message, true); }
+  e.target.value = "";
+};
+
+$("#toggleNewChar").onclick = () => { $("#newCharBox").hidden = !$("#newCharBox").hidden; };
+$("#chCancelBtn").onclick = () => { $("#newCharBox").hidden = true; };
+$("#chCreateBtn").onclick = async () => {
+  const name = $("#chName").value.trim(), describe = $("#chDesc").value.trim();
+  if (!name || !describe) { toast("Character name and description are required.", true); return; }
+  $("#chCreateBtn").disabled = true;
+  try {
+    await api("character", { name, describe, personality: $("#chMood").value.trim() || undefined });
+    toast(`Created character: ${name}`);
+    $("#newCharBox").hidden = true;
+    $("#chName").value = ""; $("#chDesc").value = ""; $("#chMood").value = "";
+    await loadCharacters();
+    addRef({ asset: name, label: name });
+  } catch (err) { toast(err.message, true); }
+  $("#chCreateBtn").disabled = false;
+};
+
+$("#goBtn").onclick = async () => {
+  const project = state.project.trim() || "Images";
+  const refs = state.refs.map((r) => (r.asset ? `asset:${r.asset}` : r.path));
+  try {
+    if (state.mode === "batch") {
+      const scenes = batchPrompts();
+      if (!scenes.length) return;
+      const namedRefs = state.refs.map((r, i) => ({
+        name: r.asset || `Ref${i + 1}`,
+        image: r.asset ? `asset:${r.asset}` : r.path,
+        kind: r.asset ? "character" : "object",
+      }));
+      await api("agent", {
+        project,
+        scenes,
+        aspect_ratio: state.aspect,
+        download_quality: state.quality,
+        ...(namedRefs.length ? { references: namedRefs } : {}),
+      });
+      toast(`Queued bulk batch of ${scenes.length} images (0 credits).`);
+    } else {
+      await api("generate", {
+        project,
+        scenes: [{
+          prompt: state.prompt.trim(),
+          type: "image",
+          aspect_ratio: state.aspect,
+          variants: state.variants,
+          download_quality: state.quality,
+          max_credits: 0,
+          ...(state.model ? { model: state.model } : {}),
+          ...(refs.length ? { reference_images: refs } : {}),
+        }],
+      });
+      toast(`Queued ${state.variants} image(s) (${state.quality === "upscaled" ? "2K" : "1K"}, 0 credits).`);
+    }
+    state.editingLabel = "";
+    save(); renderComposer();
+    poll();
+    loadGallery(project.replace(/[^\w.-]+/g, "_"));
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#galProject").onchange = renderGallery;
+$("#galRefresh").onclick = () => loadGallery();
+$("#galTrash").onclick = async () => {
+  const proj = GAL.find((p) => p.name === $("#galProject").value); if (!proj) return;
+  if (!confirm(`Move folder "${proj.name}" to Recycle Bin / Trash?`)) return;
+  try { await api("discard", { path: proj.dir }); toast("Moved to bin."); loadGallery(); } catch (err) { toast(err.message, true); }
+};
+$("#galGrid").onclick = (e) => {
+  const proj = GAL.find((p) => p.name === $("#galProject").value);
+  const imgs = (proj?.files || []).filter((f) => f.kind === "image");
+  const qe = e.target.closest("button[data-quickedit]");
+  if (qe) { e.stopPropagation(); return startEditFrom(imgs[+qe.dataset.quickedit]); }
+  const qr = e.target.closest("button[data-quickref]");
+  if (qr) { e.stopPropagation(); const im = imgs[+qr.dataset.quickref]; addRef({ path: im.path, label: im.name }); toast(`Added reference: ${im.name}`); return; }
+  const card = e.target.closest(".img-card");
+  if (card) openImageModal(imgs[+card.dataset.imgidx]);
+};
+
+$("#dlgClose").onclick = () => $("#imgDlg").close();
+$("#dlgUseRef").onclick = () => { if (!activeImg) return; addRef({ path: activeImg.path, label: activeImg.name }); $("#imgDlg").close(); toast(`Added reference: ${activeImg.name}`); };
+$("#dlgApplyEdit").onclick = async () => {
+  if (!activeImg) return;
+  const note = $("#dlgEditPrompt").value.trim();
+  $("#imgDlg").close();
+  startEditFrom(activeImg, note ? `Edit the attached image: ${note}` : "");
+  if (note) {
+    // Queue immediately when user supplied an explicit edit instruction.
+    await $("#goBtn").onclick();
+  }
+};
+$("#dlgDelete").onclick = async () => {
+  if (!activeImg || !confirm(`Move "${activeImg.name}" to Recycle Bin / Trash?`)) return;
+  try { await api("discard", { path: activeImg.path }); $("#imgDlg").close(); toast("Moved to bin."); loadGallery(); } catch (err) { toast(err.message, true); }
+};
+
+$("#queueList").onclick = async (e) => {
+  const c = e.target.closest("button[data-cancel]");
+  const r = e.target.closest("button[data-retry]");
+  try {
+    if (c) { await api("cancel", { job_id: c.dataset.cancel }); toast("Cancelled."); poll(); }
+    if (r) { await api("retry", { job_ids: [r.dataset.retry] }); toast("Re-queued."); poll(); }
+  } catch (err) { toast(err.message, true); }
+};
+
+renderComposer();
+loadGallery();
+poll();
+</script>
+</body>
+</html>
