@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
-import { addFlowAccount, listFlowAccounts, removeFlowAccount, switchFlowAccount } from "./chrome.js";
+import { activeAccountId, addFlowAccount, listFlowAccounts, removeFlowAccount, switchFlowAccount, updateFlowAccountMeta, type FlowAccount } from "./chrome.js";
 import { assemble, voiceTrack } from "./assemble.js";
 import { GEMINI_VOICES, geminiKey, saveGeminiKey, speakWithGemini } from "./gemini.js";
 import { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey, saveFishKey, speakWithFish } from "./fish.js";
@@ -11,7 +11,7 @@ import { KOKORO_DEFAULT_VOICE, KOKORO_MB, KOKORO_VOICES, kokoroReady, speakWithK
 import { extractFirstFrame, extractFrameAt, extractLastFrame } from "./chain.js";
 import { burnCaptions, captionedName, captionSetup, previewCaptions, transcribe } from "./captions.js";
 import { presenter } from "./presenter.js";
-import { CLASSIC_ASPECTS, IMAGE_ASPECTS, characterLook, createCharacter, createProject, downloadAsset, downloadCollection, trashAsset, editCharacter, getFlowState, listAssets, forgetCharacter, listCharacters, rememberCharacter, runAgentBatch, runContinue, runEdit, runExtend, runGeneration } from "./flow.js";
+import { CLASSIC_ASPECTS, IMAGE_ASPECTS, characterLook, createCharacter, createProject, downloadAsset, downloadCollection, trashAsset, editCharacter, getFlowState, listAssets, listProjects, openProject, forgetCharacter, listCharacters, rememberCharacter, runAgentBatch, runContinue, runEdit, runExtend, runGeneration } from "./flow.js";
 import { JobQueue, type Job } from "./queue.js";
 import { BIN, COMPUTER, moveToBin } from "./platform.js";
 import { TECHNIQUES, techniqueById } from "./techniques.js";
@@ -430,6 +430,9 @@ export const shapes = {
   account_switch: { id: z.string().min(1).max(60) },
   account_add: { label: z.string().min(1).max(60), switch_now: z.boolean().default(true) },
   account_remove: { id: z.string().min(1).max(60) },
+  account_scan: {},
+  projects: {},
+  project_open: { id: z.string().min(1).max(200) },
   accounts: {},
   new_project: {
     title: z.string().max(80).optional().describe("Name for the new project, e.g. 'Desk lamp UGC ad'. Default: Flow's own date-and-time name."),
@@ -488,6 +491,13 @@ export interface Core {
   techniques(a: Args<"techniques">): Promise<unknown>;
   voices(): Promise<unknown>;
   narrate(a: Args<"narrate">): Promise<unknown>;
+  accounts(): Promise<unknown>;
+  account_scan(): Promise<unknown>;
+  account_add(a: Args<"account_add">): Promise<unknown>;
+  account_switch(a: Args<"account_switch">): Promise<unknown>;
+  account_remove(a: Args<"account_remove">): Promise<unknown>;
+  projects(): Promise<unknown>;
+  project_open(a: Args<"project_open">): Promise<unknown>;
   new_project(a: Args<"new_project">): Promise<unknown>;
   character(a: Args<"character">): Promise<unknown>;
   characters(): Promise<unknown>;
@@ -530,6 +540,49 @@ export const VOICES = [
 
 const BUSY = "A generation is running in the Flow tab. Wait for it to finish (flow_wait), then retry.";
 
+const publicAccount = (a: FlowAccount) => ({
+  id: a.id,
+  label: a.label,
+  isDefault: Boolean(a.isDefault),
+  email: a.email,
+  displayName: a.displayName,
+  plan: a.plan,
+  credits: a.credits,
+  resetText: a.resetText,
+  lastProject: a.lastProject,
+  projects: a.projects ?? [],
+  updatedAt: a.updatedAt,
+});
+
+function persistFlowSnapshot(flow: {
+  signedIn?: boolean;
+  project_id?: string;
+  project_title?: string;
+  url?: string;
+  email?: string;
+  display_name?: string;
+  plan?: string;
+  credits_remaining?: number;
+  reset_text?: string;
+}) {
+  if (!flow.signedIn) return;
+  const aid = activeAccountId();
+  const patch: Parameters<typeof updateFlowAccountMeta>[1] = {};
+  if (flow.email) patch.email = flow.email;
+  if (flow.display_name) patch.displayName = flow.display_name;
+  if (flow.plan) patch.plan = flow.plan;
+  if (flow.credits_remaining !== undefined) patch.credits = flow.credits_remaining;
+  if (flow.reset_text) patch.resetText = flow.reset_text;
+  if (flow.project_id) {
+    patch.lastProject = {
+      id: flow.project_id,
+      title: flow.project_title || flow.project_id.slice(0, 8),
+      url: `https://flow.google.com/project/${flow.project_id}`,
+    };
+  }
+  if (Object.keys(patch).length) updateFlowAccountMeta(aid, patch);
+}
+
 export class LocalCore implements Core {
   private queue: JobQueue = new JobQueue(async (job) => {
     const { chain_from, reference_from } = job.params;
@@ -561,11 +614,13 @@ export class LocalCore implements Core {
 
   async status({ detailed }: Args<"status">) {
     const flow = await getFlowState(detailed && !this.queue.busy);
+    if (detailed) persistFlowSnapshot(flow);
     const store = listFlowAccounts();
     const active = store.accounts.find((a) => a.id === store.active);
     return {
       flow,
-      account: { id: store.active, label: active?.label ?? "Account 1 (Default)", count: store.accounts.length },
+      account: active ? publicAccount(active) : { id: store.active, label: "Account 1 (Default)", isDefault: true, projects: [] },
+      accounts_count: store.accounts.length,
       pacing: this.queue.pausedReason,
       output_root: OUTPUT_ROOT,
       jobs: this.queue.list().map(jobView),
@@ -849,9 +904,42 @@ export class LocalCore implements Core {
   }
 
   async accounts() {
-    const store = listFlowAccounts();
     const flow = await getFlowState(false).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
-    return { active: store.active, accounts: store.accounts.map(({ id, label, isDefault }) => ({ id, label, isDefault: Boolean(isDefault) })), flow };
+    const store = listFlowAccounts();
+    return { active: store.active, accounts: store.accounts.map(publicAccount), flow };
+  }
+
+  async account_scan() {
+    if (this.queue.busy) throw new Error(BUSY);
+    const flow = await getFlowState(true);
+    persistFlowSnapshot(flow);
+    const listed = flow.signedIn ? await listProjects().catch(() => ({ projects: [] as { id: string; title: string; url: string }[] })) : { projects: [] };
+    const aid = activeAccountId();
+    const current = listFlowAccounts().accounts.find((a) => a.id === aid);
+    const projects = [...listed.projects];
+    if (flow.project_id && !projects.some((p) => p.id === flow.project_id)) {
+      projects.unshift({ id: flow.project_id, title: flow.project_title || flow.project_id.slice(0, 8), url: `https://flow.google.com/project/${flow.project_id}` });
+    }
+    const store = updateFlowAccountMeta(aid, {
+      email: flow.email ?? ("email" in listed ? (listed as { email?: string }).email : undefined) ?? current?.email,
+      displayName: flow.display_name ?? ("display_name" in listed ? (listed as { display_name?: string }).display_name : undefined) ?? current?.displayName,
+      projects,
+    });
+    return { active: store.active, accounts: store.accounts.map(publicAccount), projects, flow };
+  }
+
+  async projects() {
+    if (this.queue.busy) throw new Error(BUSY);
+    const out = await this.account_scan();
+    return { active_project_id: out.flow.project_id, projects: out.projects, email: out.flow.email, credits_remaining: out.flow.credits_remaining, plan: out.flow.plan };
+  }
+
+  async project_open({ id }: Args<"project_open">) {
+    if (this.queue.busy) throw new Error(BUSY);
+    const flow = await openProject(id);
+    persistFlowSnapshot(flow);
+    const store = listFlowAccounts();
+    return { flow, active: store.active, accounts: store.accounts.map(publicAccount) };
   }
 
   async account_add({ label, switch_now }: Args<"account_add">) {
@@ -863,25 +951,27 @@ export class LocalCore implements Core {
       return {
         added: { id: account.id, label: account.label },
         active: account.id,
-        accounts: listFlowAccounts().accounts.map(({ id, label: l, isDefault }) => ({ id, label: l, isDefault: Boolean(isDefault) })),
+        accounts: listFlowAccounts().accounts.map(publicAccount),
         flow,
       };
     }
     return {
       added: { id: account.id, label: account.label },
       active: store.active,
-      accounts: store.accounts.map(({ id, label: l, isDefault }) => ({ id, label: l, isDefault: Boolean(isDefault) })),
+      accounts: store.accounts.map(publicAccount),
     };
   }
 
   async account_switch({ id }: Args<"account_switch">) {
     if (this.queue.busy) throw new Error(BUSY);
     const store = await switchFlowAccount(id);
-    const flow = await getFlowState(false).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
+    const flow = await getFlowState(true).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
+    persistFlowSnapshot(flow);
+    const refreshed = listFlowAccounts();
     return {
       switched: true,
-      active: store.active,
-      accounts: store.accounts.map(({ id: aid, label, isDefault }) => ({ id: aid, label, isDefault: Boolean(isDefault) })),
+      active: refreshed.active,
+      accounts: refreshed.accounts.map(publicAccount),
       flow,
     };
   }
@@ -891,7 +981,7 @@ export class LocalCore implements Core {
     return {
       removed: id,
       active: store.active,
-      accounts: store.accounts.map(({ id: aid, label, isDefault }) => ({ id: aid, label, isDefault: Boolean(isDefault) })),
+      accounts: store.accounts.map(publicAccount),
     };
   }
 

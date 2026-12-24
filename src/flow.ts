@@ -2,7 +2,7 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, 
 import { homedir, tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import type { Locator, Page } from "playwright-core";
-import { HOME_DIR, getFlowPage, inEnglish } from "./chrome.js";
+import { HOME_DIR, getBrowser, getFlowPage, inEnglish, type FlowProjectRef } from "./chrome.js";
 import type { Job } from "./queue.js";
 import { extractZip, moveFile } from "./platform.js";
 
@@ -10,10 +10,51 @@ export interface FlowState {
   url: string;
   signedIn: boolean;
   inProject: boolean;
+  project_id?: string;
+  project_title?: string;
+  email?: string;
+  display_name?: string;
   plan?: string;
   credits_remaining?: number;
+  reset_text?: string;
   composer?: string;
   hint?: string;
+}
+
+// Pure parser for Google Flow's "Account details" panel text.
+export function parseAccountPanelText(text: string): {
+  display_name?: string;
+  email?: string;
+  plan?: string;
+  credits_remaining?: number;
+  reset_text?: string;
+} {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const email = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0];
+  const emailIdx = email ? lines.findIndex((l) => l.includes(email)) : -1;
+  const display_name = emailIdx > 0 && !/^(close|menu)$/i.test(lines[emailIdx - 1]) ? lines[emailIdx - 1] : undefined;
+  const planLine = lines.find((l) => /^(FREE|PRO|ULTRA|PLUS|ENTERPRISE|BASIC)$/i.test(l));
+  const creditsMatch = text.match(/([\d,\s]+)\s+Google Flow credits/i);
+  const creditsNum = creditsMatch ? Number(creditsMatch[1].replace(/[^\d]/g, "")) : undefined;
+  const reset_text = lines.find((l) => /^Resets\b/i.test(l));
+  return {
+    ...(display_name ? { display_name } : {}),
+    ...(email ? { email } : {}),
+    ...(planLine ? { plan: planLine.toUpperCase() } : {}),
+    ...(creditsNum !== undefined && !Number.isNaN(creditsNum) ? { credits_remaining: creditsNum } : {}),
+    ...(reset_text ? { reset_text } : {}),
+  };
+}
+
+async function readHomeAccountLabel(page: Page): Promise<{ email?: string; display_name?: string }> {
+  const label = await page.evaluate(() => {
+    const el = document.querySelector('[aria-label*="Google Account:"]');
+    return el?.getAttribute("aria-label") || "";
+  }).catch(() => "");
+  if (!label) return {};
+  const email = label.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0];
+  const name = label.match(/Google Account:\s*([^(\n]+?)\s*\(/i)?.[1]?.trim();
+  return { ...(email ? { email } : {}), ...(name ? { display_name: name } : {}) };
 }
 
 const IMAGE_TIMEOUT_MS = 3 * 60_000;
@@ -22,19 +63,28 @@ const FAILURE_TEXT = /failed|couldn.t|unable/i;
 
 const pause = (page: Page, ms: number) => page.waitForTimeout(ms);
 
-// `detailed` opens the account panel to read the balance, so it must not run while a generation is driving the page.
+// `detailed` opens the account panel to read email, plan and balance, so it must not run while a generation is driving the page.
 export async function getFlowState(detailed = false): Promise<FlowState> {
   const page = await getFlowPage();
   const url = page.url();
   // Signed-out visitors are bounced to the marketing page or Google's sign-in.
   const signedIn = !/\/about|accounts\.google\.com/.test(url);
-  const inProject = /\/project\//.test(url);
-  const state: FlowState = { url, signedIn, inProject };
+  const project_id = url.match(/\/project\/([0-9a-f-]{36})/)?.[1];
+  const inProject = Boolean(project_id);
+  const state: FlowState = { url, signedIn, inProject, ...(project_id ? { project_id } : {}) };
   if (!signedIn) state.hint = "Not signed in. Run `npm run login` and sign in to Google in the Flow Chrome window.";
-  else if (!inProject) state.hint = "Signed in, but no project is open. Open or create a project in the Flow Chrome window.";
-  else if (detailed) {
-    state.plan = await page.getByRole("button", { name: "Account details" }).innerText().then((t) => t.trim().split("\n")[0], () => undefined);
-    state.credits_remaining = await readCredits(page).catch(() => undefined);
+  else if (!inProject) {
+    state.hint = "Signed in, but no project is open. Open or create a project in the Flow Chrome window.";
+    if (detailed) Object.assign(state, await readHomeAccountLabel(page));
+  } else if (detailed) {
+    const rawTitle = await page.title().catch(() => "");
+    const titleBox = await page.getByRole("textbox", { name: "Editable text" }).first().inputValue().catch(() => "");
+    state.project_title = titleBox.trim() || rawTitle.replace(/^Google Flow\s*-\s*/i, "").trim() || undefined;
+    const info = await readAccountInfo(page).catch(() => ({}));
+    Object.assign(state, info);
+    if (!state.plan) {
+      state.plan = await page.getByRole("button", { name: "Account details" }).innerText().then((t) => t.trim().split("\n")[0] || undefined, () => undefined);
+    }
     state.composer = await settingsTrigger(page).innerText().then((t) => t.replace(/\s+/g, " ").trim(), () => undefined);
   }
   return state;
@@ -188,20 +238,33 @@ async function closeAgentSettings(page: Page): Promise<void> {
   }
 }
 
-// The balance only shows inside the account panel. That panel also holds "Sign out": never touch anything else in it.
-async function readCredits(page: Page): Promise<number | undefined> {
+// Reads visible email, display name, plan, credits and reset date from Flow's account panel. Never clicks Sign out.
+async function readAccountInfo(page: Page): Promise<ReturnType<typeof parseAccountPanelText>> {
   await dismissOverlays(page);
   await scrollToTop(page);
   await page.getByRole("button", { name: "Account details" }).click({ timeout: 5000 });
   const link = page.getByRole("link", { name: /Google Flow credits/ });
   try {
     await link.waitFor({ state: "visible", timeout: 5000 });
-    const n = Number((await link.innerText()).replace(/[^\d]/g, ""));
-    return Number.isNaN(n) ? undefined : n;
+    const panelText = await page.evaluate(() => {
+      const candidates = Array.from(document.querySelectorAll('[role="dialog"], .cdk-overlay-pane, [aria-modal="true"]'));
+      const hit = candidates.find((el) => /Google Flow credits/i.test((el as HTMLElement).innerText || ""));
+      return hit ? (hit as HTMLElement).innerText : "";
+    });
+    const parsed = parseAccountPanelText(panelText);
+    if (parsed.credits_remaining === undefined) {
+      const n = Number((await link.innerText()).replace(/[^\d]/g, ""));
+      if (!Number.isNaN(n)) parsed.credits_remaining = n;
+    }
+    return parsed;
   } finally {
     await dismissOverlays(page);
     await pause(page, 300);
   }
+}
+
+async function readCredits(page: Page): Promise<number | undefined> {
+  return (await readAccountInfo(page)).credits_remaining;
 }
 
 const settingsTrigger = (page: Page) => page.getByRole("button", { name: "Settings trigger" });
@@ -2691,4 +2754,52 @@ export async function createProject(title?: string): Promise<{ id: string; url: 
   }
   const shown = (await name.inputValue().catch(() => "")) || title || "";
   return { id, url: `https://flow.google.com/project/${id}`, title: shown };
+}
+
+// Lists all projects on the active Google Flow account via a temporary background tab (never disturbs the open project).
+export async function listProjects(): Promise<{ projects: FlowProjectRef[]; email?: string; display_name?: string }> {
+  const b = await getBrowser();
+  const context = b.contexts()[0];
+  if (!context) throw new Error("Chrome has no browser context; restart the Flow Chrome window.");
+  const temp = await context.newPage();
+  try {
+    await temp.goto(inEnglish("https://flow.google.com/"), { waitUntil: "domcontentloaded" });
+    const projectsTab = temp.getByRole("tablist", { name: "Homepage sections" }).getByRole("tab", { name: "Projects", exact: true });
+    await temp.locator('a[href*="/project/"]').first().or(projectsTab).waitFor({ state: "visible", timeout: 15_000 }).catch(() => undefined);
+    if ((await projectsTab.isVisible().catch(() => false)) && (await projectsTab.getAttribute("aria-selected").catch(() => null)) !== "true") {
+      await projectsTab.click({ timeout: 5000 }).catch(() => {});
+      await temp.waitForTimeout(1000);
+    }
+    await temp.locator('a[href*="/project/"]').first().waitFor({ state: "visible", timeout: 8_000 }).catch(() => undefined);
+    await temp.waitForTimeout(500);
+    const projects = await temp.evaluate(() => {
+      const seen = new Set<string>();
+      const out: { id: string; title: string; url: string }[] = [];
+      for (const a of Array.from(document.querySelectorAll('a[href*="/project/"]'))) {
+        const href = a.getAttribute("href") || "";
+        const m = href.match(/\/project\/([0-9a-f-]{36})/);
+        if (!m || seen.has(m[1])) continue;
+        seen.add(m[1]);
+        const raw = ((a as HTMLElement).innerText || a.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+        const title = raw.replace(/^Open project:\s*/i, "").trim() || m[1].slice(0, 8);
+        out.push({ id: m[1], title, url: `https://flow.google.com/project/${m[1]}` });
+      }
+      return out;
+    });
+    const acct = await readHomeAccountLabel(temp);
+    return { projects, ...acct };
+  } finally {
+    await temp.close().catch(() => {});
+  }
+}
+
+export async function openProject(idOrUrl: string): Promise<FlowState> {
+  const id = idOrUrl.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+  if (!id) throw new Error(`Invalid Flow project id or URL: "${idOrUrl}".`);
+  const page = await getFlowPage();
+  await page.goto(inEnglish(`https://flow.google.com/project/${id}`), { waitUntil: "domcontentloaded" });
+  await page.waitForURL(new RegExp(`/project/${id}`), { timeout: 20_000 }).catch(() => undefined);
+  await page.getByRole("button", { name: "Account details" }).waitFor({ state: "visible", timeout: 15_000 }).catch(() => undefined);
+  await page.waitForTimeout(800);
+  return getFlowState(true);
 }

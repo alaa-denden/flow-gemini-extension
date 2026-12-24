@@ -15,7 +15,8 @@ const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.j
 const { parseVisionBoxes } = await import("../dist/vision.js");
 const { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey } = await import("../dist/fish.js");
 const { ELEVENLABS_DEFAULT_MODEL, ELEVENLABS_MODELS, elevenLabsKey } = await import("../dist/elevenlabs.js");
-const { addFlowAccount, listFlowAccounts, pickPreferredFlowPage, removeFlowAccount } = await import("../dist/chrome.js");
+const { addFlowAccount, listFlowAccounts, pickPreferredFlowPage, removeFlowAccount, updateFlowAccountMeta } = await import("../dist/chrome.js");
+const { parseAccountPanelText } = await import("../dist/flow.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -246,14 +247,34 @@ describe("pickPreferredFlowPage and multi-account store", () => {
     assert.equal(pickPreferredFlowPage([{ url: () => "https://example.com" }]), undefined);
   });
 
-  test("adds and removes isolated account slots without touching default", () => {
+  test("adds and removes isolated account slots and persists email/credits metadata", () => {
     const init = listFlowAccounts();
     assert.equal(init.active, "default");
     const { account } = addFlowAccount("Studio Pro Backup");
-    assert.ok(listFlowAccounts().accounts.some((a) => a.id === account.id));
+    updateFlowAccountMeta(account.id, {
+      email: "backup@example.com",
+      plan: "PRO",
+      credits: 450,
+      projects: [{ id: "123e4567-e89b-12d3-a456-426614174000", title: "Launch Reel", url: "https://flow.google.com/project/123e4567-e89b-12d3-a456-426614174000" }],
+    });
+    const saved = listFlowAccounts().accounts.find((a) => a.id === account.id);
+    assert.equal(saved?.email, "backup@example.com");
+    assert.equal(saved?.credits, 450);
+    assert.equal(saved?.projects?.length, 1);
     assert.throws(() => removeFlowAccount("default"));
     removeFlowAccount(account.id);
     assert.equal(listFlowAccounts().accounts.some((a) => a.id === account.id), false);
+  });
+
+  test("parseAccountPanelText extracts display name, email, plan, credits and reset line", () => {
+    const sample = "close\nCreator Name\ncreator@example.com\nPRO\nSwitch account\nmovie_filter_auto\n1,014 Google Flow credits\nResets Jan 7 at 6:14 AM\nUpgrade";
+    assert.deepEqual(parseAccountPanelText(sample), {
+      display_name: "Creator Name",
+      email: "creator@example.com",
+      plan: "PRO",
+      credits_remaining: 1014,
+      reset_text: "Resets Jan 7 at 6:14 AM",
+    });
   });
 });
 

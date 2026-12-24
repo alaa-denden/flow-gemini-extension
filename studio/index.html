@@ -194,7 +194,8 @@ audio{width:100%;margin-top:8px}
       <h1>Flow <span>Studio</span></h1>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <select id="hdrAcctSel" class="pill" title="Switch Google Flow account" style="width:auto;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer;display:none"></select>
+      <select id="hdrAcctSel" class="pill" title="Switch Google Flow account" style="width:auto;max-width:290px;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer;display:none"></select>
+      <select id="hdrProjSel" class="pill" title="Switch Flow project" style="width:auto;max-width:220px;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer;display:none"></select>
       <button type="button" class="pill" id="openKeysBtn">⚙ Keys &amp; Accounts</button>
       <div class="status" id="status"><span class="pill"><i class="tally"></i>Connecting…</span></div>
     </div>
@@ -1319,6 +1320,10 @@ function renderStatus(st) {
   busy = false;
   const cls = !f.signedIn || !f.inProject ? "down" : active ? "rolling" : "ready";
   renderStatus.flowOk = Boolean(f.signedIn && f.inProject);
+  if ($("#keysDlg")?.open) {
+    const tag = $("#keysGrid .key-card:first-child .top .tag-state");
+    if (tag) { tag.className = `tag-state ${renderStatus.flowOk ? "ok" : "miss"}`; tag.textContent = renderStatus.flowOk ? "Connected" : "Sign in / Open project"; }
+  }
   const text = !f.signedIn ? "Not signed in" : !f.inProject ? "No project open" : active ? "Working" : "Ready";
   if (f.credits_remaining !== undefined) renderStatus.credits = f.credits_remaining;
   if (f.plan) renderStatus.plan = f.plan;
@@ -1358,23 +1363,78 @@ async function poll(detailed = false) {
   } catch { $("#status").innerHTML = `<span class="pill"><i class="tally down"></i>Server offline</span>`; timer = setTimeout(poll, 5000); }
 }
 
-let ACCOUNTS = { active: "default", accounts: [{ id: "default", label: "Account 1 (Default)", isDefault: true }] };
+let ACCOUNTS = { active: "default", accounts: [{ id: "default", label: "Account 1 (Default)", isDefault: true, projects: [] }] };
+const activeAcct = () => ACCOUNTS.accounts.find((a) => a.id === ACCOUNTS.active) || ACCOUNTS.accounts[0];
+const fmtAcctOpt = (a) => {
+  const name = a.email || a.label;
+  const cr = typeof a.credits === "number" ? ` · ${a.credits.toLocaleString()} cr` : "";
+  return `👤 ${name}${cr}`;
+};
 
 async function loadAccounts() {
   try {
     const out = await api("accounts");
     ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
     renderHeaderAccounts();
+    if ($("#keysDlg").open) renderKeysHub();
   } catch {}
+}
+
+async function scanActiveAccount(silent = false) {
+  if (!silent) toast("Scanning account email, credits & all projects…");
+  try {
+    const out = await api("account_scan");
+    ACCOUNTS = { active: out.active, accounts: out.accounts || ACCOUNTS.accounts };
+    if (out.flow?.credits_remaining !== undefined) renderStatus.credits = out.flow.credits_remaining;
+    if (out.flow?.plan) renderStatus.plan = out.flow.plan;
+    renderHeaderAccounts();
+    if ($("#keysDlg").open) renderKeysHub();
+    if (!silent) toast(`Synced ${out.flow?.email || "account"} · ${(out.projects || []).length} project(s).`);
+  } catch (err) {
+    if (!silent) toast(err.message, true);
+  }
 }
 
 function renderHeaderAccounts() {
   const sel = $("#hdrAcctSel");
-  if (!sel) return;
-  if (!ACCOUNTS.accounts.length) { sel.style.display = "none"; return; }
-  sel.style.display = "";
-  sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>👤 ${esc(a.label)}</option>`).join("")
-    + `<option value="__add__">＋ Add Google account…</option>`;
+  const psel = $("#hdrProjSel");
+  if (sel) {
+    if (!ACCOUNTS.accounts.length) { sel.style.display = "none"; }
+    else {
+      sel.style.display = "";
+      sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>${esc(fmtAcctOpt(a))}</option>`).join("")
+        + `<option value="__add__">＋ Add Google account…</option>`;
+    }
+  }
+  if (psel) {
+    const cur = activeAcct();
+    const projs = cur?.projects || [];
+    const curProjId = cur?.lastProject?.id;
+    psel.style.display = cur ? "" : "none";
+    const opts = projs.length
+      ? projs.map((p) => `<option value="${esc(p.id)}" ${p.id === curProjId ? "selected" : ""}>📁 ${esc(p.title)}</option>`).join("")
+      : (cur?.lastProject ? `<option value="${esc(cur.lastProject.id)}" selected>📁 ${esc(cur.lastProject.title)}</option>` : `<option value="">📁 No project scanned</option>`);
+    psel.innerHTML = opts + `<option value="__scan__">↻ Scan all projects…</option><option value="__new__">＋ New Flow project…</option>`;
+  }
+}
+
+async function doOpenProject(id) {
+  if (!id) return;
+  toast("Opening Flow project…");
+  try {
+    const out = await api("project_open", { id });
+    ACCOUNTS = { active: out.active, accounts: out.accounts || ACCOUNTS.accounts };
+    if (out.flow?.credits_remaining !== undefined) renderStatus.credits = out.flow.credits_remaining;
+    if (out.flow?.plan) renderStatus.plan = out.flow.plan;
+    renderHeaderAccounts();
+    if ($("#keysDlg").open) renderKeysHub();
+    toast(`Opened "${out.flow?.project_title || id.slice(0, 8)}"`);
+    poll(true);
+    loadCast().then((c) => { CAST = c; renderCast(); }).catch(() => {});
+  } catch (err) {
+    renderHeaderAccounts();
+    toast(err.message, true);
+  }
 }
 
 async function doSwitchAccount(id) {
@@ -1383,11 +1443,11 @@ async function doSwitchAccount(id) {
   try {
     const out = await api("account_switch", { id });
     ACCOUNTS = { active: out.active, accounts: out.accounts || ACCOUNTS.accounts };
+    renderStatus.credits = out.flow?.credits_remaining;
+    renderStatus.plan = out.flow?.plan;
     renderHeaderAccounts();
-    renderStatus.credits = undefined;
-    renderStatus.plan = undefined;
     if ($("#keysDlg").open) renderKeysHub();
-    toast("Account switched! Check the Flow Chrome window.");
+    toast(`Switched to ${out.flow?.email || "account"}!`);
     poll(true);
     loadCast().then((c) => { CAST = c; renderCast(); }).catch(() => {});
   } catch (err) {
@@ -1409,32 +1469,79 @@ $("#hdrAcctSel").onchange = async (e) => {
   await doSwitchAccount(val);
 };
 
+$("#hdrProjSel").onchange = async (e) => {
+  const val = e.target.value;
+  if (val === "__scan__") { renderHeaderAccounts(); await scanActiveAccount(false); return; }
+  if (val === "__new__") {
+    renderHeaderAccounts();
+    try { await api("new_project", {}); toast("New Flow project created!"); await scanActiveAccount(true); poll(true); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
+  await doOpenProject(val);
+};
+
 function renderKeysHub() {
   const flowOk = renderStatus.flowOk;
   const grid = $("#keysGrid");
   if (!grid) return;
+  const cur = activeAcct();
   const acctRows = ACCOUNTS.accounts.map((a) => {
     const isActive = a.id === ACCOUNTS.active;
-    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid ${isActive ? "var(--line-hi)" : "var(--line)"}">
-      <div style="font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 ${esc(a.label)}</div>
+    const hasCr = typeof a.credits === "number";
+    const crCls = !hasCr ? "miss" : a.credits > 0 ? "ok" : "";
+    const crStyle = hasCr && a.credits === 0 ? "background:rgba(248,113,113,.2);color:#FCA5A5" : "";
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid ${isActive ? "var(--line-hi)" : "var(--line)"}">
+      <div style="min-width:0;display:grid;gap:2px">
+        <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          👤 ${esc(a.email || a.label)}
+          ${a.plan ? `<span class="tag-tier" style="margin-left:6px">${esc(a.plan)}</span>` : ""}
+        </div>
+        <div style="font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          ${esc(a.label)}${a.lastProject ? ` · 📁 ${esc(a.lastProject.title)}` : ""}${a.resetText ? ` · ${esc(a.resetText)}` : ""}
+        </div>
+      </div>
       <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+        ${hasCr ? `<span class="tag-state ${crCls}" style="${crStyle}">${a.credits.toLocaleString()} cr</span>` : ""}
         ${isActive
           ? `<span class="tag-state ok">Active</span>`
           : `<button type="button" class="btn small" data-acctswitch="${esc(a.id)}">Switch</button>${a.isDefault ? "" : `<button type="button" class="btn small ghost" data-acctrm="${esc(a.id)}" style="color:var(--bad);border-color:rgba(248,113,113,.35)">Remove</button>`}`}
       </div>
     </div>`;
   }).join("");
+  const projs = cur?.projects || [];
+  const curPid = cur?.lastProject?.id;
+  const projRows = projs.length
+    ? projs.map((p) => {
+      const on = p.id === curPid;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(7,9,15,.55);border:1px solid ${on ? "var(--line-hi)" : "var(--line)"}">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px">
+          <b style="color:${on ? "#E0F2FE" : "var(--bone)"}">📁 ${esc(p.title)}</b>
+          <span style="color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:6px">${esc(p.id.slice(0, 8))}</span>
+        </div>
+        ${on ? `<span class="tag-state ok">Open</span>` : `<button type="button" class="btn small" data-projopen="${esc(p.id)}">Open</button>`}
+      </div>`;
+    }).join("")
+    : `<div class="empty">No projects scanned yet for this account — click <b>↻ Scan email &amp; projects</b> below.</div>`;
+
   grid.innerHTML = `
     <div class="key-card">
       <div class="top">
-        <div class="title">Google Flow Accounts <span class="tag-tier">Multi-profile Chrome</span></div>
+        <div class="title">Google Flow Accounts &amp; Credits <span class="tag-tier">Multi-profile</span></div>
         <span class="tag-state ${flowOk ? "ok" : "miss"}">${flowOk ? "Connected" : "Sign in / Open project"}</span>
       </div>
-      <div class="empty">Each account keeps its own persistent Chrome profile. Switch in 1 click without logging out.</div>
-      <div style="display:grid;gap:6px">${acctRows}</div>
+      <div class="empty">Scroll your saved accounts to see each real <b>email</b>, <b>plan</b>, and <b>credits left</b> before switching.</div>
+      <div style="display:grid;gap:6px;max-height:210px;overflow-y:auto;padding-right:3px">${acctRows}</div>
       <div class="key-row" style="margin-top:2px">
-        <input type="text" id="hub_acctLabel" autocomplete="off" placeholder="New account name (e.g. Account 2 Pro)">
+        <input type="text" id="hub_acctLabel" autocomplete="off" placeholder="New account name (e.g. Account 2 Free)">
         <button type="button" class="btn small primary" id="hub_acctAddBtn">＋ Add &amp; Open</button>
+      </div>
+      <div style="margin-top:6px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span style="font:700 11px var(--mono);color:var(--tally);text-transform:uppercase;letter-spacing:.08em">Projects on ${esc(cur?.email || cur?.label || "active account")} (${projs.length})</span>
+          <button type="button" class="btn small" id="hub_scanBtn">↻ Scan email &amp; projects</button>
+        </div>
+        <div style="display:grid;gap:5px;max-height:190px;overflow-y:auto;padding-right:3px">${projRows}</div>
       </div>
       <div class="key-row">
         <button type="button" class="btn small" id="hub_newProjBtn">＋ New Flow project</button>
@@ -1513,6 +1620,14 @@ $("#keysDlg").addEventListener("close", () => {
   if (location.hash === "#keys") history.replaceState(null, "", location.pathname + location.search);
 });
 $("#keysGrid").addEventListener("click", async (e) => {
+  const po = e.target.closest("button[data-projopen]");
+  if (po) return void doOpenProject(po.dataset.projopen);
+  if (e.target.closest("#hub_scanBtn")) {
+    const sb = $("#hub_scanBtn"); sb.disabled = true; sb.textContent = "Scanning…";
+    await scanActiveAccount(false);
+    sb.disabled = false; sb.textContent = "↻ Scan email & projects";
+    return;
+  }
   const sw = e.target.closest("button[data-acctswitch]");
   if (sw) return void doSwitchAccount(sw.dataset.acctswitch);
   const rm = e.target.closest("button[data-acctrm]");

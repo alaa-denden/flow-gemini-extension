@@ -364,7 +364,8 @@
     <a class="navlink" href="/">← Film Studio</a>
   </div>
   <div class="pills">
-    <select id="acctSel" class="pill" title="Switch Google Flow account" style="width:auto;padding:5px 10px;font-size:12px;cursor:pointer;display:none"></select>
+    <select id="acctSel" class="pill" title="Switch Google Flow account" style="width:auto;max-width:280px;padding:5px 10px;font-size:12px;cursor:pointer;display:none"></select>
+    <select id="projSel" class="pill" title="Switch Flow project" style="width:auto;max-width:210px;padding:5px 10px;font-size:12px;cursor:pointer;display:none"></select>
     <button type="button" class="btn small primary" id="newProjBtn" style="width:auto;white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:12px" hidden>＋ New Project</button>
     <span class="pill" id="stPill"><i class="dot" id="stDot"></i><span id="stText">Connecting…</span></span>
     <span class="pill" id="crPill">— credits</span>
@@ -1262,27 +1263,75 @@ function renderJobs() {
 }
 
 let ACCOUNTS = { active: "default", accounts: [] };
+const activeAcctObj = () => ACCOUNTS.accounts.find((a) => a.id === ACCOUNTS.active) || ACCOUNTS.accounts[0];
+const fmtAcctOpt = (a) => `👤 ${a.email || a.label}${typeof a.credits === "number" ? ` · ${a.credits.toLocaleString()} cr` : ""}`;
+function renderAcctAndProj() {
+  const sel = $("#acctSel");
+  const psel = $("#projSel");
+  if (sel && ACCOUNTS.accounts.length) {
+    sel.style.display = "";
+    sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>${esc(fmtAcctOpt(a))}</option>`).join("")
+      + `<option value="__add__">＋ Manage / Add account…</option>`;
+  }
+  if (psel && activeAcctObj()) {
+    const cur = activeAcctObj();
+    const projs = cur.projects || [];
+    const curPid = cur.lastProject?.id;
+    psel.style.display = "";
+    psel.innerHTML = (projs.length
+      ? projs.map((p) => `<option value="${esc(p.id)}" ${p.id === curPid ? "selected" : ""}>📁 ${esc(p.title)}</option>`).join("")
+      : (cur.lastProject ? `<option value="${esc(cur.lastProject.id)}" selected>📁 ${esc(cur.lastProject.title)}</option>` : `<option value="">📁 Scan projects</option>`))
+      + `<option value="__scan__">↻ Scan all projects…</option><option value="__new__">＋ New project…</option>`;
+  }
+}
 async function loadAccounts() {
   try {
     const out = await api("accounts");
     ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
-    const sel = $("#acctSel");
-    if (!sel || !ACCOUNTS.accounts.length) return;
-    sel.style.display = "";
-    sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>👤 ${esc(a.label)}</option>`).join("")
-      + `<option value="__add__">＋ Manage / Add account…</option>`;
+    renderAcctAndProj();
   } catch {}
+}
+async function scanProjects() {
+  toast("Scanning email, credits & all projects…");
+  try {
+    const out = await api("account_scan");
+    ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+    renderAcctAndProj();
+    if (typeof out.flow?.credits_remaining === "number") $("#crPill").textContent = `${out.flow.credits_remaining.toLocaleString()} credits`;
+    toast(`Synced ${out.flow?.email || "account"} · ${(out.projects || []).length} project(s).`);
+  } catch (err) { toast(err.message, true); }
 }
 $("#acctSel").onchange = async (e) => {
   const val = e.target.value;
   if (val === "__add__") { location.href = "/#keys"; return; }
   toast("Switching Google Flow account…");
   try {
-    await api("account_switch", { id: val });
-    toast("Switched! Check the Flow Chrome window.");
-    $("#crPill").textContent = "— credits";
-    poll(true); loadAccounts();
+    const out = await api("account_switch", { id: val });
+    ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+    renderAcctAndProj();
+    toast(`Switched to ${out.flow?.email || "account"}!`);
+    $("#crPill").textContent = typeof out.flow?.credits_remaining === "number" ? `${out.flow.credits_remaining.toLocaleString()} credits` : "— credits";
+    poll(true);
   } catch (err) { toast(err.message, true); loadAccounts(); }
+};
+$("#projSel").onchange = async (e) => {
+  const val = e.target.value;
+  if (val === "__scan__") { renderAcctAndProj(); await scanProjects(); return; }
+  if (val === "__new__") {
+    renderAcctAndProj();
+    try { await api("new_project", {}); toast("New Flow project opened!"); await scanProjects(); poll(true); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
+  if (!val) return;
+  toast("Opening project in Flow…");
+  try {
+    const out = await api("project_open", { id: val });
+    ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+    renderAcctAndProj();
+    toast(`Opened "${out.flow?.project_title || val.slice(0, 8)}"`);
+    poll(true);
+  } catch (err) { toast(err.message, true); renderAcctAndProj(); }
 };
 $("#newProjBtn").onclick = async () => {
   $("#newProjBtn").disabled = true; $("#newProjBtn").textContent = "Creating…";

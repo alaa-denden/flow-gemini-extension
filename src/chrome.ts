@@ -25,11 +25,25 @@ export const ACCOUNTS_FILE = join(HOME_DIR, "accounts.json");
 export const CDP_PORT = Number(process.env.FLOW_MCP_CDP_PORT ?? 9333);
 const CDP_URL = `http://127.0.0.1:${CDP_PORT}`;
 
+export interface FlowProjectRef {
+  id: string;
+  title: string;
+  url: string;
+}
+
 export interface FlowAccount {
   id: string;
   label: string;
   dir: string;
   isDefault?: boolean;
+  email?: string;
+  displayName?: string;
+  plan?: string;
+  credits?: number;
+  resetText?: string;
+  lastProject?: FlowProjectRef;
+  projects?: FlowProjectRef[];
+  updatedAt?: string;
 }
 
 interface AccountsStore {
@@ -60,6 +74,22 @@ function writeAccountsStore(store: AccountsStore): void {
 
 export function listFlowAccounts(): AccountsStore {
   return readAccountsStore();
+}
+
+export function activeAccountId(): string {
+  return readAccountsStore().active;
+}
+
+export function updateFlowAccountMeta(id: string, patch: Partial<Omit<FlowAccount, "id" | "dir" | "isDefault">>): AccountsStore {
+  const store = readAccountsStore();
+  const target = store.accounts.find((a) => a.id === id);
+  if (!target) return store;
+  for (const [k, v] of Object.entries(patch)) {
+    if (v !== undefined) (target as unknown as Record<string, unknown>)[k] = v;
+  }
+  target.updatedAt = new Date().toISOString();
+  writeAccountsStore(store);
+  return store;
 }
 
 export function activeProfileDir(): string {

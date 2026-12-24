@@ -4,6 +4,7 @@ All notable changes to **`flow-gemini-extension`** are documented here. Built on
 
 ## [Unreleased]
 ### Added
+- **Account Email, Credits & Scrollable Project Tracker** (`src/chrome.ts`, `src/flow.ts`, `src/core.ts`, `src/remote.ts`, `/`, `/images`): auto-detects and persists each account's real Google email, display name, plan (`PRO`/`FREE`/`ULTRA`), credit balance, reset date, active project, and full project list (`account_scan`, `projects`, `project_open`), with scrollable accounts & projects lists and header dropdowns (`email · credits cr`, `📁 project`).
 - **Multi-account Google Flow switcher** (`src/chrome.ts`, `src/core.ts`, `Flow Studio` header dropdown + `/#keys` + `Images Studio` header): manage multiple persistent isolated Chrome profiles (`accounts`, `account_add`, `account_switch`, `account_remove`) and switch accounts in 1 click without logging out.
 - **1-click `＋ New Flow project` button** directly inside the `No project open` banner (`/`) and header (`/images`), turning both views green immediately.
 - **Obsidian Glass `Flow Studio` redesign (`/`)** matching `Images Studio` (`/images`), with cohesive glassmorphism cards, cyan/indigo accents, full-width Voice dropdown, and direct `Open Google Flow ↗` call-to-action when no project is open.
