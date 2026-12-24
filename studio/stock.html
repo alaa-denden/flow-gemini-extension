@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adobe Stock Studio · Flow Studio</title>
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#07090F;--glass:rgba(15,20,32,.78);--glass-hi:rgba(24,31,48,.9);
+  --line:rgba(148,163,184,.16);--line-hi:rgba(56,189,248,.48);
+  --text:#F8FAFC;--muted:#94A3B8;--cyan:#38BDF8;--violet:#A78BFA;
+  --ok:#34D399;--warn:#F59E0B;--bad:#F87171;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Inter",system-ui,-apple-system,sans-serif;
+  color:var(--text);min-height:100vh;
+  background:
+    radial-gradient(960px 520px at 6% -8%,rgba(52,211,153,.11),transparent 60%),
+    radial-gradient(880px 460px at 94% 0%,rgba(56,189,248,.14),transparent 58%),
+    linear-gradient(180deg,#07090F,#0C101A);
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+header{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;padding:13px 24px;
+  background:rgba(7,9,15,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#10B981,#0EA5E9);box-shadow:0 6px 20px rgba(16,185,129,.28);
+}
+h1{font-size:17px;font-weight:800;letter-spacing:.02em}
+h1 span{background:linear-gradient(90deg,#34D399,#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.navlink,.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+}
+.navlink{color:var(--muted)}
+.navlink:hover{border-color:var(--line-hi);color:var(--text);background:rgba(56,189,248,.08)}
+.pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.bad{background:var(--bad)}
+
+main{
+  display:grid;grid-template-columns:minmax(380px,460px) 1fr;gap:20px;
+  max-width:1540px;margin:0 auto;padding:20px 24px 48px;align-items:start;
+}
+@media(max-width:1040px){main{grid-template-columns:1fr}}
+.panel{
+  background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.32);
+}
+.panel h2{
+  font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;
+}
+.panel h2 small{font-size:11.5px;text-transform:none;letter-spacing:0;color:var(--ok);font-weight:600}
+label.lbl{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:11px 0 5px;
+}
+input[type=text],input[type=password],select,textarea{
+  width:100%;background:rgba(7,9,15,.8);border:1px solid var(--line);border-radius:10px;
+  padding:9px 11px;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+select option{background:#0F1420;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+textarea{min-height:82px;resize:vertical;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);transition:all .15s;
+}
+.btn:hover{border-color:var(--line-hi);background:rgba(56,189,248,.10)}
+.btn.small{padding:5px 10px;font-size:11.5px;border-radius:8px}
+.btn.primary{
+  background:linear-gradient(135deg,#10B981,#0EA5E9);border:0;color:#fff;font-weight:700;
+  box-shadow:0 8px 22px rgba(16,185,129,.22);
+}
+.btn.danger{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.check{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin-top:8px}
+.check input{width:16px;height:16px;accent-color:var(--ok)}
+.comp-box{
+  margin-top:11px;padding:10px 12px;border-radius:11px;
+  background:rgba(7,9,15,.68);border:1px solid var(--line);font-size:12px;display:grid;gap:5px;
+}
+.score{font:800 12px var(--mono);padding:2px 9px;border-radius:999px}
+.score.ok{background:rgba(52,211,153,.16);color:#6EE7B7}
+.score.warn{background:rgba(245,158,11,.18);color:#FDE68A}
+.score.bad{background:rgba(248,113,113,.2);color:#FCA5A5}
+.sug-card{
+  margin-top:10px;padding:11px;border-radius:11px;background:rgba(7,9,15,.72);
+  border:1px solid var(--line);display:grid;gap:6px;font-size:12.5px;
+}
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.stat-btn{
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;
+}
+.stat-btn.on{border-color:var(--line-hi);background:rgba(56,189,248,.16);color:#E0F2FE}
+.tracker-list{display:grid;gap:10px}
+.t-item{
+  display:grid;grid-template-columns:82px 1fr auto;gap:12px;align-items:start;
+  padding:11px;border-radius:12px;background:rgba(7,9,15,.68);border:1px solid var(--line);
+}
+@media(max-width:720px){.t-item{grid-template-columns:1fr}}
+.thumb{
+  width:82px;height:82px;border-radius:9px;object-fit:cover;background:#020617;
+  border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:11px;overflow:hidden;
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.badge{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(255,255,255,.07);color:var(--muted);
+}
+.badge.ok{background:rgba(52,211,153,.16);color:#6EE7B7}
+.badge.warn{background:rgba(245,158,11,.18);color:#FDE68A}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;
+  padding:10px 18px;border-radius:10px;background:#E2E8F0;color:#07090F;font-weight:700;font-size:13px;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);
+}
+.toast.bad{background:var(--bad);color:#fff}
+.empty{color:var(--muted);font-size:13px;padding:18px;text-align:center}
+.key-box{margin-top:9px;padding:10px;border-radius:10px;border:1px dashed var(--warn);background:rgba(245,158,11,.08);display:grid;gap:7px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◈</span>
+    <h1>ADOBE <span>STOCK</span></h1>
+    <a class="navlink" href="/images">✦ Images Studio</a>
+    <a class="navlink" href="/">← Film Studio</a>
+    <a class="navlink" href="/#keys">⚙ Keys &amp; Accounts</a>
+  </div>
+  <div class="pills">
+    <span class="pill" id="stPill"><i class="dot" id="stDot"></i><span id="stText">Connecting…</span></span>
+    <span class="pill" id="crPill">— credits</span>
+    <a class="btn small primary" href="https://contributor.stock.adobe.com/uploads" target="_blank" rel="noopener">Adobe Stock Uploads ↗</a>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT COLUMN -->
+  <section style="display:grid;gap:16px">
+    <div class="panel">
+      <h2>Reference → Prompts <small>Gemini AI · free tier</small></h2>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">
+        Upload or pick a reference image. Generates anonymized, Adobe Stock-compliant English prompts, commercial titles (&le; 200 chars), and 30–40 ranked keywords.
+      </p>
+      <div class="row">
+        <label class="btn small" style="cursor:pointer;white-space:nowrap">
+          ↑ Upload image
+          <input type="file" id="refFile" accept="image/*" hidden />
+        </label>
+        <select id="refPick" style="flex:1;min-width:120px;padding:6px 9px;font-size:12px"></select>
+        <select id="refCount" style="width:auto;padding:6px 9px;font-size:12px">
+          <option value="2">2 prompts</option>
+          <option value="4" selected>4 prompts</option>
+          <option value="6">6 prompts</option>
+        </select>
+      </div>
+      <div id="refPreview" style="margin-top:8px;font-size:12px;color:var(--cyan)"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="analyzeBtn" style="flex:1">✨ Analyze &amp; Generate Prompts</button>
+      </div>
+      <div class="key-box" id="gemKeyBox" hidden>
+        <div style="color:#FDE68A">Needs a free Google AI Studio key (saved locally, <code>0600</code>).</div>
+        <div class="row" style="margin-top:0">
+          <input type="password" id="gemKeyInp" placeholder="Paste Google AI Studio key" style="flex:1;min-width:150px" />
+          <button type="button" class="btn small" id="gemKeySave">Save &amp; Analyze</button>
+          <a class="btn small" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get free key ↗</a>
+        </div>
+      </div>
+      <div id="suggestions"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Prompt &amp; Compliance Editor <small>0 cr · Nano Banana 3</small></h2>
+      <input type="hidden" id="editId" />
+      <div class="grid2">
+        <div><label class="lbl" for="folder">Folder</label><input type="text" id="folder" value="Stock" /></div>
+        <div><label class="lbl" for="filename">Filename</label><input type="text" id="filename" placeholder="scene-01.jpeg" /></div>
+      </div>
+      <label class="lbl" for="prompt">Visual Prompt (English, no brands/artists)</label>
+      <textarea id="prompt" placeholder="Natural daylight close-up of handmade ceramic mugs on pale oak counter, 50mm lens, f/2.8, soft shadows, tactile matte glaze, no text, no logos..."></textarea>
+      <label class="lbl" for="title"><span>Commercial Title (EN)</span><span id="titleCnt" style="font-family:var(--mono)">0/200</span></label>
+      <input type="text" id="title" maxlength="240" placeholder="Handmade ceramic coffee mugs on wooden table in soft morning light" />
+      <label class="lbl" for="keywords"><span>Keywords (comma-separated, 25–49)</span><span id="kwCnt" style="font-family:var(--mono)">0/49</span></label>
+      <textarea id="keywords" style="min-height:66px" placeholder="ceramic, mug, coffee, handmade, artisan, wooden table, morning light, minimal, cozy, breakfast..."></textarea>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="aspect">Format</label>
+          <select id="aspect">
+            <option value="16:9">16:9 Widescreen</option>
+            <option value="3:2">3:2 Photo</option>
+            <option value="1:1">1:1 Square</option>
+            <option value="4:5">4:5 Social</option>
+            <option value="9:16">9:16 Vertical</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="quality">Download Quality</label>
+          <select id="quality">
+            <option value="upscaled">2K Upscaled (free)</option>
+            <option value="original">1K Original (free)</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="aiGen" checked /> Created using generative AI tools (mandatory)</label>
+      <label class="check"><input type="checkbox" id="hasPeople" /> People and Property are fictional</label>
+      <div class="comp-box" id="compBox"></div>
+      <div class="row">
+        <button type="button" class="btn" id="saveItemBtn" style="flex:1">＋ Save to Tracker</button>
+        <button type="button" class="btn primary" id="genFlowBtn" style="flex:1">⚡ Generate in Flow (0 cr)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN -->
+  <section class="panel">
+    <h2>
+      <span>Adobe Stock Tracker <small id="trCount">0 items</small></span>
+      <span style="display:flex;gap:7px;flex-wrap:wrap">
+        <button type="button" class="btn small" id="syncGalBtn">↻ Sync Folder</button>
+        <button type="button" class="btn small primary" id="exportCsvBtn">↓ Export CSV (UTF-8 BOM)</button>
+      </span>
+    </h2>
+    <div class="stats" id="filterBar"></div>
+    <div id="csvBanner" style="margin-bottom:10px;font-size:12px;color:var(--ok)"></div>
+    <div class="tracker-list" id="trackerList"><div class="empty">No tracked assets yet. Generate prompts, add an entry, or click <b>↻ Sync Folder</b>.</div></div>
+  </section>
+</main>
+
+<script>
+const TOKEN = "__FLOW_TOKEN__";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const api = async (m, body = {}) => {
+  const r = await fetch(`/api/${m}`, { method: "POST", headers: { "content-type": "application/json", "x-flow-token": TOKEN }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+};
+const media = (p) => `/media?token=${TOKEN}&path=${encodeURIComponent(p)}`;
+const toast = (msg, bad) => { const t = Object.assign(document.createElement("div"), { className: "toast" + (bad ? " bad" : ""), textContent: msg }); document.body.append(t); setTimeout(() => t.remove(), bad ? 6500 : 3200); };
+
+const STATUSES = ["Draft", "Ready CSV", "Uploaded", "In Review", "Approved", "Rejected"];
+const BAD_BRANDS = ["apple","iphone","ipad","macbook","nike","adidas","gucci","prada","rolex","bmw","mercedes","tesla","coca-cola","starbucks","disney","marvel","google","microsoft","instagram","tiktok","youtube","amazon","bitcoin"];
+const BAD_PHRASES = ["in the style of","inspired by","trending on artstation","octane render","unreal engine","photorealistic 8k"];
+
+let ITEMS = [], GAL_IMGS = [], refPath = "", filter = "All", SUGGESTIONS = [];
+
+const kwList = (raw) => [...new Set(String(raw || "").split(/[,;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
+
+function checkLocalCompliance() {
+  const title = $("#title").value.trim(), prompt = $("#prompt").value.trim(), kws = kwList($("#keywords").value);
+  const aiGen = $("#aiGen").checked, hasPeople = $("#hasPeople").checked;
+  const hay = `${title} ${prompt} ${kws.join(" ")}`.toLowerCase();
+  const errs = [], warns = [];
+  let score = 100;
+  if (!title) { errs.push("Missing English title."); score -= 25; }
+  else if (title.length > 200) { errs.push(`Title too long (${title.length}/200).`); score -= 20; }
+  if (kws.length > 49) { errs.push(`Too many keywords (${kws.length}/49).`); score -= 20; }
+  else if (kws.length < 25) { warns.push(`Only ${kws.length} keywords (sweet spot: 25–49).`); score -= 10; }
+  BAD_PHRASES.forEach((p) => { if (prompt.toLowerCase().includes(p)) { errs.push(`Forbidden phrase: "${p}".`); score -= 15; } });
+  BAD_BRANDS.forEach((b) => { if (new RegExp(`\\b${b}\\b`, "i").test(hay)) { errs.push(`Brand/trademark risk: "${b}".`); score -= 20; } });
+  if (!aiGen) { warns.push("Tick 'Created using generative AI tools'."); score -= 10; }
+  if (hasPeople) warns.push("Tick 'People and Property are fictional' on upload.");
+  score = Math.max(0, score);
+  $("#titleCnt").textContent = `${title.length}/200`;
+  $("#titleCnt").style.color = title.length > 200 ? "var(--bad)" : "var(--muted)";
+  $("#kwCnt").textContent = `${kws.length}/49`;
+  $("#kwCnt").style.color = kws.length > 49 ? "var(--bad)" : kws.length >= 25 ? "var(--ok)" : "var(--warn)";
+  const cls = errs.length ? "bad" : score >= 85 ? "ok" : "warn";
+  $("#compBox").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Compliance check</b><span class="score ${cls}">${score}/100</span></div>`
+    + errs.map((e) => `<div style="color:var(--bad)">✕ ${esc(e)}</div>`).join("")
+    + warns.map((w) => `<div style="color:#FDE68A">⚠ ${esc(w)}</div>`).join("")
+    + (!errs.length && !warns.length ? `<div style="color:#6EE7B7">✓ Ready for Adobe Stock Contributor!</div>` : "");
+}
+
+["#prompt","#title","#keywords","#aiGen","#hasPeople"].forEach((s) => $(s).addEventListener("input", checkLocalCompliance));
+["#aiGen","#hasPeople"].forEach((s) => $(s).addEventListener("change", checkLocalCompliance));
+
+async function poll() {
+  try {
+    const s = await api("status", { detailed: false });
+    const f = s.flow || {};
+    $("#stDot").className = `dot ${f.signedIn && f.inProject ? "ok" : "bad"}`;
+    $("#stText").textContent = f.signedIn ? (f.inProject ? "Ready" : "No project open") : "Sign in required";
+    if (typeof f.credits_remaining === "number") $("#crPill").textContent = `${f.credits_remaining.toLocaleString()} credits`;
+  } catch { $("#stDot").className = "dot bad"; $("#stText").textContent = "Server offline"; }
+  setTimeout(poll, 12000);
+}
+
+async function loadRefs() {
+  try {
+    const out = await api("outputs");
+    GAL_IMGS = (out.projects || []).flatMap((p) => (p.files || []).filter((f) => f.kind === "image").map((f) => ({ ...f, folder: p.name })));
+    $("#refPick").innerHTML = `<option value="">Pick existing image…</option>` + GAL_IMGS.map((im) => `<option value="${esc(im.path)}">${esc(im.folder)} / ${esc(im.name)}</option>`).join("");
+  } catch {}
+}
+
+async function loadTracker() {
+  const folder = $("#folder").value.trim() || "Stock";
+  const out = await api("stock_list", { folder });
+  ITEMS = out.items || [];
+  renderTracker();
+}
+
+function renderTracker() {
+  const counts = { All: ITEMS.length };
+  STATUSES.forEach((st) => (counts[st] = ITEMS.filter((x) => x.status === st).length));
+  $("#filterBar").innerHTML = ["All", ...STATUSES].map((st) => `<button type="button" class="stat-btn ${filter === st ? "on" : ""}" data-flt="${esc(st)}">${esc(st)} (${counts[st] || 0})</button>`).join("");
+  const shown = filter === "All" ? ITEMS : ITEMS.filter((x) => x.status === filter);
+  $("#trCount").textContent = `${ITEMS.length} item${ITEMS.length === 1 ? "" : "s"}`;
+  if (!shown.length) {
+    $("#trackerList").innerHTML = `<div class="empty">No items in "${esc(filter)}".</div>`;
+    return;
+  }
+  $("#trackerList").innerHTML = shown.map((it) => {
+    const c = it.compliance || { score: 100, ok: true, errors: [], warnings: [] };
+    const cls = !c.ok ? "bad" : c.score >= 85 ? "ok" : "warn";
+    const imgObj = GAL_IMGS.find((g) => g.folder.toLowerCase() === String(it.folder || "Stock").toLowerCase() && g.name === it.filename);
+    return `<div class="t-item">
+      <div class="thumb">${imgObj ? `<img src="${media(imgObj.path)}" alt="">` : "No file"}</div>
+      <div style="min-width:0;display:grid;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <b style="font-size:13.5px">${esc(it.filename)}</b>
+          <span class="score ${cls}">${c.score}/100</span>
+          ${it.aiGenerated ? `<span class="badge ok">AI</span>` : `<span class="badge warn">AI?</span>`}
+          ${it.hasPeople ? `<span class="badge warn">Fictional</span>` : ""}
+        </div>
+        <div style="font-size:12.5px;color:#E2E8F0">${esc(it.title || "(no title yet)")}</div>
+        <div style="font-size:11.5px;color:var(--muted)">${(it.keywords || []).length} keywords · ${esc((it.keywords || []).slice(0, 8).join(", "))}${(it.keywords || []).length > 8 ? "…" : ""}</div>
+      </div>
+      <div style="display:grid;gap:6px;min-width:128px">
+        <select data-st="${esc(it.id)}" style="padding:6px 8px;font-size:12px">
+          ${STATUSES.map((st) => `<option ${it.status === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
+        </select>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="btn small" data-edit="${esc(it.id)}" style="flex:1">Edit</button>
+          <button type="button" class="btn small danger" data-del="${esc(it.id)}">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+$("#filterBar").onclick = (e) => { const b = e.target.closest("[data-flt]"); if (!b) return; filter = b.dataset.flt; renderTracker(); };
+$("#refPick").onchange = (e) => { refPath = e.target.value; $("#refPreview").textContent = refPath ? `Selected: ${refPath.split(/[\\/]/).pop()}` : ""; };
+$("#refFile").onchange = async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const r = await fetch(`/api/upload?name=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "x-flow-token": TOKEN }, body: f });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Upload failed");
+    refPath = d.path; $("#refPreview").textContent = `Uploaded reference: ${f.name}`;
+    toast("Reference ready!");
+  } catch (err) { toast(err.message, true); }
+  e.target.value = "";
+};
+
+async function runAnalyze() {
+  if (!refPath) return toast("Upload or pick a reference image first.", true);
+  const b = $("#analyzeBtn"); b.disabled = true; b.textContent = "Analyzing…";
+  try {
+    const out = await api("stock_analyze", { path: refPath, count: +$("#refCount").value });
+    $("#gemKeyBox").hidden = true;
+    SUGGESTIONS = out.suggestions || [];
+    $("#suggestions").innerHTML = SUGGESTIONS.map((s, i) => `<div class="sug-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <b>#${i + 1} · ${esc(s.asset_type)}</b>
+        <span class="badge ok">Uniqueness ${s.uniqueness_score}/100</span>
+      </div>
+      <div style="font-size:12.5px;color:#E2E8F0"><b>${esc(s.title)}</b></div>
+      <div style="font-size:11.5px;color:var(--muted)">${esc(s.prompt.slice(0, 180))}…</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn small" data-use="${i}">Load into editor</button>
+        <button type="button" class="btn small primary" data-qflow="${i}">⚡ Generate (0 cr)</button>
+      </div>
+    </div>`).join("") || `<div class="empty">No suggestions returned.</div>`;
+    toast(`Generated ${SUGGESTIONS.length} compliant prompts!`);
+  } catch (err) {
+    if (/NO_GEMINI_KEY/i.test(err.message)) $("#gemKeyBox").hidden = false;
+    else toast(err.message, true);
+  }
+  b.disabled = false; b.textContent = "✨ Analyze & Generate Prompts";
+}
+$("#analyzeBtn").onclick = runAnalyze;
+$("#gemKeySave").onclick = async () => {
+  const key = $("#gemKeyInp").value.trim(); if (!key) return toast("Paste your key first.", true);
+  try { await api("set_key", { key }); $("#gemKeyInp").value = ""; $("#gemKeyBox").hidden = true; toast("Google AI Studio key saved!"); await runAnalyze(); }
+  catch (err) { toast(err.message, true); }
+};
+$("#suggestions").onclick = async (e) => {
+  const u = e.target.closest("[data-use]"), q = e.target.closest("[data-qflow]");
+  if (u) {
+    const s = SUGGESTIONS[+u.dataset.use];
+    $("#editId").value = ""; $("#filename").value = `stock-${String(ITEMS.length + 1).padStart(2, "0")}.jpeg`;
+    $("#prompt").value = s.prompt; $("#title").value = s.title; $("#keywords").value = s.keywords.join(", ");
+    $("#aiGen").checked = true; $("#hasPeople").checked = Boolean(s.has_people);
+    checkLocalCompliance(); toast("Loaded into editor.");
+  }
+  if (q) {
+    const s = SUGGESTIONS[+q.dataset.qflow];
+    const folder = $("#folder").value.trim() || "Stock";
+    try {
+      await api("generate", { project: folder, scenes: [{ type: "image", prompt: s.prompt, aspect_ratio: $("#aspect").value, download_quality: $("#quality").value, max_credits: 0 }] });
+      await api("stock_save", { folder, item: { filename: `scene-${String(ITEMS.length + 1).padStart(2, "0")}.jpeg`, folder, title: s.title, keywords: s.keywords, prompt: s.prompt, aiGenerated: true, hasPeople: Boolean(s.has_people), status: "Draft" } });
+      await loadTracker(); toast("Queued in Google Flow (0 credits) & added to tracker!");
+    } catch (err) { toast(err.message, true); }
+  }
+};
+
+$("#saveItemBtn").onclick = async () => {
+  const folder = $("#folder").value.trim() || "Stock";
+  const filename = $("#filename").value.trim() || `scene-${String(ITEMS.length + 1).padStart(2, "0")}.jpeg`;
+  try {
+    await api("stock_save", {
+      folder,
+      item: {
+        id: $("#editId").value || undefined,
+        filename, folder, title: $("#title").value.trim(), keywords: $("#keywords").value,
+        prompt: $("#prompt").value.trim(), aiGenerated: $("#aiGen").checked, hasPeople: $("#hasPeople").checked, status: "Draft",
+      },
+    });
+    $("#editId").value = ""; await loadTracker(); toast(`Saved ${filename} to tracker.`);
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#genFlowBtn").onclick = async () => {
+  const prompt = $("#prompt").value.trim(); if (!prompt) return toast("Write a visual prompt first.", true);
+  const folder = $("#folder").value.trim() || "Stock";
+  try {
+    const out = await api("generate", { project: folder, scenes: [{ type: "image", prompt, aspect_ratio: $("#aspect").value, download_quality: $("#quality").value, max_credits: 0 }] });
+    const fn = `${out.jobs?.[0]?.scene || "scene-01"}.jpeg`;
+    $("#filename").value = fn;
+    await api("stock_save", { folder, item: { id: $("#editId").value || undefined, filename: fn, folder, title: $("#title").value.trim(), keywords: $("#keywords").value, prompt, aiGenerated: true, hasPeople: $("#hasPeople").checked, status: "Draft" } });
+    await loadTracker(); toast("Queued in Google Flow (0 credits)!");
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#trackerList").onchange = async (e) => {
+  const sel = e.target.closest("[data-st]"); if (!sel) return;
+  const it = ITEMS.find((x) => x.id === sel.dataset.st); if (!it) return;
+  try { await api("stock_save", { folder: it.folder || "Stock", item: { ...it, status: sel.value } }); await loadTracker(); }
+  catch (err) { toast(err.message, true); }
+};
+$("#trackerList").onclick = async (e) => {
+  const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+  if (ed) {
+    const it = ITEMS.find((x) => x.id === ed.dataset.edit); if (!it) return;
+    $("#editId").value = it.id; $("#folder").value = it.folder || "Stock"; $("#filename").value = it.filename;
+    $("#prompt").value = it.prompt || ""; $("#title").value = it.title || ""; $("#keywords").value = (it.keywords || []).join(", ");
+    $("#aiGen").checked = Boolean(it.aiGenerated); $("#hasPeople").checked = Boolean(it.hasPeople);
+    checkLocalCompliance(); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (dl) {
+    const folder = $("#folder").value.trim() || "Stock";
+    try { await api("stock_delete", { folder, id: dl.dataset.del }); await loadTracker(); toast("Removed from tracker."); }
+    catch (err) { toast(err.message, true); }
+  }
+};
+
+$("#syncGalBtn").onclick = async () => {
+  await loadRefs();
+  const folder = $("#folder").value.trim() || "Stock";
+  const inFolder = GAL_IMGS.filter((g) => g.folder.toLowerCase() === folder.toLowerCase());
+  let added = 0;
+  for (const im of inFolder) {
+    if (ITEMS.some((x) => x.filename === im.name)) continue;
+    await api("stock_save", { folder, item: { filename: im.name, folder, title: "", keywords: [], prompt: "", aiGenerated: true, hasPeople: false, status: "Draft" } });
+    added++;
+  }
+  await loadTracker();
+  toast(added ? `Added ${added} new image(s) from ${folder}/.` : `Folder ${folder}/ already synced.`);
+};
+
+$("#exportCsvBtn").onclick = async () => {
+  const folder = $("#folder").value.trim() || "Stock";
+  try {
+    const out = await api("stock_export_csv", { folder });
+    $("#csvBanner").textContent = `✓ Exported ${out.count} row(s) → ${out.path}${out.issues?.length ? ` (${out.issues.length} item(s) still have compliance errors)` : ""}`;
+    toast(`Exported adobe-stock-metadata-EN.csv (${out.count} rows)`);
+  } catch (err) { toast(err.message, true); }
+};
+
+checkLocalCompliance();
+loadRefs().then(loadTracker);
+poll();
+</script>
+</body>
+</html>

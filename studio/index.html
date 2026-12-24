@@ -204,11 +204,13 @@ audio{width:100%;margin-top:8px}
   <div id="hint"></div>
 
   <nav class="tabs" id="tabs">
-    <a href="/images" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.5);background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(167,139,250,.16));color:#E0F2FE;text-decoration:none;font-weight:700;font-size:12.5px;line-height:1.15;margin-right:4px">✦ Images Studio<small style="font-size:10px;font-weight:500;color:#93C5FD">Circle-to-Edit ↗</small></a>
+    <a href="/images" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.5);background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(167,139,250,.16));color:#E0F2FE;text-decoration:none;font-weight:700;font-size:12.5px;line-height:1.15;margin-right:2px">✦ Images Studio<small style="font-size:10px;font-weight:500;color:#93C5FD">Circle-to-Edit ↗</small></a>
+    <a href="/stock" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 14px;border-radius:10px;border:1px solid rgba(52,211,153,.48);background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(56,189,248,.14));color:#ECFDF5;text-decoration:none;font-weight:700;font-size:12.5px;line-height:1.15;margin-right:4px">◈ Stock Studio<small style="font-size:10px;font-weight:500;color:#6EE7B7">Adobe CSV ↗</small></a>
     <button data-tab="cast" class="on">Cast<small>characters</small></button>
     <button data-tab="frames">Frames<small>still images</small></button>
     <button data-tab="shots">Shots<small>video clips</small></button>
     <button data-tab="narrate">Voice<small>4 engines</small></button>
+    <button data-tab="agents">Agents<small>fish.ai live</small></button>
     <button data-tab="restyle">Restyle<small>edit a clip</small></button>
     <button data-tab="cut">Cut<small>assemble film</small></button>
     <button data-tab="captions">Captions<small>words on screen</small></button>
@@ -362,6 +364,42 @@ audio{width:100%;margin-top:8px}
         </div>
         <h2 style="margin-top:18px">Your narrations <small>saved on <span data-place="computer">this Mac</span></small></h2>
         <div class="card"><div id="n_takes"><p class="empty">No narrations saved yet.</p></div></div>
+      </section>
+
+      <!-- FISH.AI VOICE AGENTS -->
+      <section class="panel" data-panel="agents">
+        <div class="step">Real-time · fish.ai</div>
+        <h2>Voice Agents <small>fish.ai /v1/agent</small></h2>
+        <p class="lede">Build, publish, and open single-conversation WebRTC session tokens for <b>fish.ai</b> real-time conversational voice agents (phone &amp; web). Separate from <code>fish.audio</code> TTS narration.</p>
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div id="ag_scopes" style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge">Checking key scopes…</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn small" id="ag_refreshBtn">↻ Refresh Agents</button>
+              <a class="btn small" href="https://fish.ai/" target="_blank" rel="noopener">Open fish.ai ↗</a>
+            </div>
+          </div>
+          <div id="ag_list" style="display:grid;gap:8px;margin-top:12px"><p class="empty">Loading agents…</p></div>
+          <div id="ag_sessionOut" hidden style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-hi);background:rgba(56,189,248,.08);font-size:12.5px"></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:15px;margin-bottom:8px">Create a new voice agent</h2>
+          <div class="grid2">
+            <div><label class="f" for="ag_name">Agent name</label><input type="text" id="ag_name" placeholder="Support Assistant FR" /></div>
+            <div><label class="f" for="ag_lang">Language</label><select id="ag_lang"><option value="fr">Français (fr)</option><option value="en">English (en)</option><option value="ar">العربية (ar)</option><option value="es">Español (es)</option></select></div>
+          </div>
+          <div class="grid2">
+            <div><label class="f" for="ag_model">LLM Model</label><select id="ag_model"><option value="google/gemini-3.5-flash-lite">google/gemini-3.5-flash-lite (included)</option></select></div>
+            <div><label class="f" for="ag_tmpl">Template (optional)</label><select id="ag_tmpl"><option value="">Blank agent</option></select></div>
+          </div>
+          <label class="f" for="ag_desc">Description (optional)</label>
+          <input type="text" id="ag_desc" placeholder="Answers customer questions and books appointments" />
+          <label class="f" for="ag_first">First greeting message</label>
+          <input type="text" id="ag_first" placeholder="Bonjour ! Comment puis-je vous aider aujourd'hui ?" />
+          <label class="f" for="ag_prompt">System prompt</label>
+          <textarea id="ag_prompt" style="min-height:90px" placeholder="You are a concise, friendly real-time voice assistant. Reply in French with short natural sentences."></textarea>
+          <div class="rowbtns"><button type="button" class="btn primary" id="ag_createBtn">＋ Create Voice Agent</button></div>
+        </div>
       </section>
 
       <!-- RESTYLE -->
@@ -551,6 +589,7 @@ function showTab(name) {
   $("#galCard").hidden = !GALLERY_KINDS[name];
   if (name === "captions" && LIVE && S.captions.video && capFor !== S.captions.video.path) capListen();
   else if (name === "captions" && LIVE) capReady();
+  if (name === "agents" && LIVE) loadFishAgents();
   if (GAL.length) renderGallery();
   estimate();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1573,13 +1612,14 @@ function renderKeysHub() {
 
     <div class="key-card">
       <div class="top">
-        <div class="title">Fish Audio <span class="tag-tier opt">Free trial / Paid</span></div>
+        <div class="title">Fish Audio / fish.ai <span class="tag-tier opt">TTS + Live Agents</span></div>
         <span class="tag-state ${VOICES.fish_ready ? "ok" : "miss"}">${VOICES.fish_ready ? "Key saved" : "Not configured"}</span>
       </div>
-      <div class="empty">Multilingual FR / AR / EN narration (<code>s3-pro</code>), emotion tags, and cloned voices.</div>
+      <div class="empty">Uses one key for <b>fish.audio</b> TTS (needs <code>tts:write</code>) and <b>fish.ai</b> real-time Voice Agents (<code>/v1/agent/*</code>).</div>
       <div class="key-row">
-        <input type="password" id="hub_fishKey" autocomplete="off" spellcheck="false" placeholder="Paste Fish Audio API key">
+        <input type="password" id="hub_fishKey" autocomplete="off" spellcheck="false" placeholder="Paste Fish API key">
         <button type="button" class="btn small" data-hubsave="fish">Save</button>
+        <button type="button" class="btn small" id="hub_openAgentsBtn">Open Voice Agents</button>
         <a class="btn small" href="https://fish.audio/app/api-keys/" target="_blank" rel="noopener">Get API key ↗</a>
       </div>
     </div>
@@ -1654,6 +1694,7 @@ $("#keysGrid").addEventListener("click", async (e) => {
     btn.disabled = false; btn.textContent = "＋ Add & Open";
     return;
   }
+  if (e.target.closest("#hub_openAgentsBtn")) { $("#keysDlg").close(); showTab("agents"); return; }
   if (e.target.closest("#hub_newProjBtn")) {
     const btn = $("#hub_newProjBtn"); btn.disabled = true; btn.textContent = "Creating…";
     try { await api("new_project", {}); toast("New Flow project created!"); poll(true); }
@@ -1681,6 +1722,76 @@ $("#keysGrid").addEventListener("click", async (e) => {
   } catch (err) { toast(err.message, true); }
   b.disabled = false; b.textContent = "Save";
 });
+
+/* ---------- fish.ai real-time voice agents ---------- */
+async function loadFishAgents() {
+  const scopesEl = $("#ag_scopes"), listEl = $("#ag_list");
+  if (!scopesEl || !listEl) return;
+  scopesEl.innerHTML = `<span class="badge">Checking key scopes…</span>`;
+  try {
+    const out = await api("fish_agents_overview");
+    if (!out.key_set) {
+      scopesEl.innerHTML = `<span class="badge failed">No Fish key saved</span>`;
+      listEl.innerHTML = `<p class="empty">Add your Fish API key in <a href="#keys" style="color:var(--tally)">Keys &amp; Accounts</a> first.</p>`;
+      return;
+    }
+    scopesEl.innerHTML = `<span class="badge ${out.scopes.agents ? "done" : "failed"}">Voice Agents (fish.ai): ${out.scopes.agents ? "Connected" : "Missing scope"}</span>`
+      + `<span class="badge ${out.scopes.tts ? "done" : "running"}">TTS (fish.audio): ${out.scopes.tts ? "Ready" : `Missing ${esc(out.scopes.required_tts_scope || "tts:write")}`}</span>`;
+    if (out.llm_models?.length) {
+      $("#ag_model").innerHTML = out.llm_models.map((m) => `<option value="${esc(m.id)}">${esc(m.id)}${m.included_in_conversation_rate ? " (included)" : ""}</option>`).join("");
+    }
+    if (out.templates?.length) {
+      $("#ag_tmpl").innerHTML = `<option value="">Blank agent</option>` + out.templates.map((t) => `<option value="${esc(t.key)}">${esc(t.name)}${t.industry ? ` · ${esc(t.industry)}` : ""}</option>`).join("");
+    }
+    listEl.innerHTML = out.agents?.length
+      ? out.agents.map((a) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(7,9,15,.65);border:1px solid var(--line);flex-wrap:wrap">
+          <div style="min-width:0"><b style="font-size:13.5px">🤖 ${esc(a.name)}</b><div class="empty" style="font-size:11.5px">${esc(a.description || a.id)}${a.published_version ? ` · v${a.published_version}` : " · draft"}</div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn small" data-agpub="${esc(a.id)}">Publish</button>
+            <button type="button" class="btn small primary" data-agsess="${esc(a.id)}">Start Session</button>
+            <button type="button" class="btn small ghost" data-agdel="${esc(a.id)}" style="color:var(--bad);border-color:rgba(248,113,113,.35)">Delete</button>
+          </div>
+        </div>`).join("")
+      : `<p class="empty">${out.scopes.agents ? "Connected! No voice agents created yet — create your first one below." : "Enable the agents scope in fish.audio/app/api-keys/."}</p>`;
+  } catch (err) {
+    scopesEl.innerHTML = `<span class="badge failed">Error</span>`;
+    listEl.innerHTML = `<p class="empty" style="color:var(--bad)">${esc(err.message)}</p>`;
+  }
+}
+$("#ag_refreshBtn").onclick = () => loadFishAgents();
+$("#ag_createBtn").onclick = async () => {
+  const name = $("#ag_name").value.trim(); if (!name) return toast("Enter an agent name first.", true);
+  const b = $("#ag_createBtn"); b.disabled = true; b.textContent = "Creating…";
+  try {
+    await api("fish_agent_create", {
+      name,
+      description: $("#ag_desc").value.trim() || undefined,
+      system_prompt: $("#ag_prompt").value.trim() || undefined,
+      first_message: $("#ag_first").value.trim() || undefined,
+      speaking_language: $("#ag_lang").value || "fr",
+      llm_model: $("#ag_model").value || undefined,
+      template: $("#ag_tmpl").value || undefined,
+    });
+    $("#ag_name").value = ""; $("#ag_desc").value = "";
+    toast(`Created fish.ai voice agent "${name}"!`);
+    await loadFishAgents();
+  } catch (err) { toast(err.message, true); }
+  b.disabled = false; b.textContent = "＋ Create Voice Agent";
+};
+$("#ag_list").onclick = async (e) => {
+  const pub = e.target.closest("[data-agpub]"), ses = e.target.closest("[data-agsess]"), del = e.target.closest("[data-agdel]");
+  try {
+    if (pub) { await api("fish_agent_publish", { agent_id: pub.dataset.agpub }); toast("Agent published!"); await loadFishAgents(); }
+    if (ses) {
+      const out = await api("fish_agent_session", { agent_id: ses.dataset.agsess });
+      const sid = out.session_id || out.id || "created";
+      const box = $("#ag_sessionOut"); box.hidden = false;
+      box.innerHTML = `<b>✓ Live session ready:</b> <code>${esc(sid)}</code> — short-lived session token created server-side (kept out of logs). ${out.room_url || out.url ? `<a href="${esc(out.room_url || out.url)}" target="_blank" rel="noopener" style="color:var(--tally);text-decoration:underline">Open session ↗</a>` : ""}`;
+      toast("Created live voice session!");
+    }
+    if (del && confirm("Delete this fish.ai voice agent?")) { await api("fish_agent_delete", { agent_id: del.dataset.agdel }); toast("Agent deleted."); await loadFishAgents(); }
+  } catch (err) { toast(err.message, true); }
+};
 
 /* ---------- boot ---------- */
 function renderAll() {

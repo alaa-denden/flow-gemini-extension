@@ -17,6 +17,8 @@ const { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey } = await import("../dist/fish.
 const { ELEVENLABS_DEFAULT_MODEL, ELEVENLABS_MODELS, elevenLabsKey } = await import("../dist/elevenlabs.js");
 const { addFlowAccount, listFlowAccounts, pickPreferredFlowPage, removeFlowAccount, updateFlowAccountMeta } = await import("../dist/chrome.js");
 const { parseAccountPanelText } = await import("../dist/flow.js");
+const { auditStockCompliance, formatAdobeStockCsv, parseStockSuggestions } = await import("../dist/stock.js");
+const { buildFishAgentPayload } = await import("../dist/fish-agents.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -275,6 +277,60 @@ describe("pickPreferredFlowPage and multi-account store", () => {
       credits_remaining: 1014,
       reset_text: "Resets Jan 7 at 6:14 AM",
     });
+  });
+});
+
+describe("Adobe Stock compliance, CSV & fish.ai agent payload", () => {
+  test("auditStockCompliance catches brands, forbidden phrases, keyword limits and AI disclosure", () => {
+    const clean = auditStockCompliance({
+      title: "Handmade ceramic coffee mugs on pale wooden table in soft morning light",
+      keywords: Array.from({ length: 28 }, (_, i) => `keyword${i + 1}`),
+      prompt: "Soft natural daylight close-up of handmade ceramic mugs on pale oak table, 50mm lens",
+      aiGenerated: true,
+      hasPeople: false,
+    });
+    assert.equal(clean.ok, true);
+    assert.equal(clean.score, 100);
+
+    const risky = auditStockCompliance({
+      title: "Nike shoe photo",
+      keywords: ["shoe", "shoe", "red"],
+      prompt: "Sneaker in the style of a famous photographer",
+      aiGenerated: false,
+      hasPeople: true,
+    });
+    assert.equal(risky.ok, false);
+    assert.ok(risky.errors.some((e) => e.includes("nike")));
+    assert.ok(risky.errors.some((e) => e.includes("in the style of")));
+  });
+
+  test("formatAdobeStockCsv outputs UTF-8 BOM and RFC 4180 quoting", () => {
+    const csv = formatAdobeStockCsv([
+      { filename: "scene-01.jpeg", title: 'Warm "tea" cup, morning', keywords: ["tea", "tea", "cup"] },
+    ]);
+    assert.ok(csv.startsWith("\uFEFFFilename,Title,Keywords\r\n"));
+    assert.ok(csv.includes('"scene-01.jpeg","Warm ""tea"" cup, morning","tea, cup"'));
+  });
+
+  test("parseStockSuggestions parses fenced JSON cleanly", () => {
+    const out = parseStockSuggestions("```json\n" + JSON.stringify([{ prompt: "Minimal desk setup in warm daylight", title: "Minimal desk setup", keywords: ["desk", "minimal"], asset_type: "Photo", uniqueness_score: 92, has_people: false }]) + "\n```");
+    assert.equal(out.length, 1);
+    assert.equal(out[0].uniqueness_score, 92);
+  });
+
+  test("buildFishAgentPayload matches PublicAgentCreatePayload OpenAPI schema", () => {
+    const payload = buildFishAgentPayload({
+      name: "Support FR",
+      description: "Real-time voice helper",
+      system_prompt: "Speak French concisely.",
+      first_message: "Bonjour !",
+      speaking_language: "fr",
+      llm_model: "google/gemini-3.5-flash-lite",
+    });
+    assert.equal(payload.name, "Support FR");
+    assert.equal(payload.config.prompt.system_prompt, "Speak French concisely.");
+    assert.equal(payload.config.voice.speaking_language, "fr");
+    assert.equal(payload.config.llm.model, "google/gemini-3.5-flash-lite");
   });
 });
 
