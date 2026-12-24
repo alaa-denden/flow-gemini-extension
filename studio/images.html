@@ -73,9 +73,10 @@
   .pill {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 6px 12px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 600;
+    font-size: 12.5px; font-weight: 600; color: var(--text);
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
   }
+  select.pill option { background: #0F1420; color: var(--text); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
   .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
   .dot.bad { background: var(--bad); }
@@ -359,10 +360,12 @@
   <div class="brand">
     <span class="logo-mark">✦</span>
     <h1>IMAGES <span>STUDIO</span></h1>
-    <a class="navlink" href="/#keys">⚙ Keys &amp; Plans</a>
+    <a class="navlink" href="/#keys">⚙ Keys &amp; Accounts</a>
     <a class="navlink" href="/">← Film Studio</a>
   </div>
   <div class="pills">
+    <select id="acctSel" class="pill" title="Switch Google Flow account" style="width:auto;padding:5px 10px;font-size:12px;cursor:pointer;display:none"></select>
+    <button type="button" class="btn small primary" id="newProjBtn" style="width:auto;white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:12px" hidden>＋ New Project</button>
     <span class="pill" id="stPill"><i class="dot" id="stDot"></i><span id="stText">Connecting…</span></span>
     <span class="pill" id="crPill">— credits</span>
   </div>
@@ -1258,23 +1261,54 @@ function renderJobs() {
     : `<div class="empty" style="padding:12px">No active image jobs.</div>`;
 }
 
-async function poll() {
+let ACCOUNTS = { active: "default", accounts: [] };
+async function loadAccounts() {
+  try {
+    const out = await api("accounts");
+    ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+    const sel = $("#acctSel");
+    if (!sel || !ACCOUNTS.accounts.length) return;
+    sel.style.display = "";
+    sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>👤 ${esc(a.label)}</option>`).join("")
+      + `<option value="__add__">＋ Manage / Add account…</option>`;
+  } catch {}
+}
+$("#acctSel").onchange = async (e) => {
+  const val = e.target.value;
+  if (val === "__add__") { location.href = "/#keys"; return; }
+  toast("Switching Google Flow account…");
+  try {
+    await api("account_switch", { id: val });
+    toast("Switched! Check the Flow Chrome window.");
+    $("#crPill").textContent = "— credits";
+    poll(true); loadAccounts();
+  } catch (err) { toast(err.message, true); loadAccounts(); }
+};
+$("#newProjBtn").onclick = async () => {
+  $("#newProjBtn").disabled = true; $("#newProjBtn").textContent = "Creating…";
+  try { await api("new_project", {}); toast("New Flow project opened!"); poll(true); }
+  catch (err) { toast(err.message, true); }
+  $("#newProjBtn").disabled = false; $("#newProjBtn").textContent = "＋ New Project";
+};
+
+async function poll(detailed = false) {
   if (!LIVE) { $("#stText").textContent = "Offline"; return; }
   clearTimeout(pollTimer);
   try {
-    const s = await api("status", { detailed: false });
+    const s = await api("status", { detailed });
     const f = s.flow || {};
     $("#stDot").className = `dot ${f.signedIn && f.inProject ? "ok" : "bad"}`;
-    $("#stText").textContent = f.signedIn ? (f.inProject ? "Ready" : "Open a Flow project") : "Sign in required";
+    $("#stText").textContent = f.signedIn ? (f.inProject ? "Ready" : "No project open") : "Sign in required";
+    $("#newProjBtn").hidden = !(f.signedIn && !f.inProject);
     if (typeof f.credits_remaining === "number") $("#crPill").textContent = `${f.credits_remaining.toLocaleString()} credits`;
     JOBS = s.jobs || []; renderJobs();
     const busy = JOBS.some((j) => j.status === "queued" || j.status === "running");
     if (poll._wasBusy && !busy) loadGallery();
     poll._wasBusy = busy;
-    pollTimer = setTimeout(poll, busy ? 3000 : 12000);
+    pollTimer = setTimeout(() => poll(false), busy ? 3000 : 12000);
   } catch {
     $("#stDot").className = "dot bad"; $("#stText").textContent = "Server offline";
-    pollTimer = setTimeout(poll, 5000);
+    pollTimer = setTimeout(() => poll(false), 5000);
   }
 }
 
@@ -1366,7 +1400,8 @@ $("#queueList").onclick = async (e) => {
 
 renderComposer();
 loadGallery();
-poll();
+loadAccounts();
+poll(true);
 </script>
 </body>
 </html>

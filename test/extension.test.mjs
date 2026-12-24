@@ -15,6 +15,7 @@ const { classifyFlowLayout, sanitizeFlowUrl } = await import("../dist/ui-probe.j
 const { parseVisionBoxes } = await import("../dist/vision.js");
 const { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey } = await import("../dist/fish.js");
 const { ELEVENLABS_DEFAULT_MODEL, ELEVENLABS_MODELS, elevenLabsKey } = await import("../dist/elevenlabs.js");
+const { addFlowAccount, listFlowAccounts, pickPreferredFlowPage, removeFlowAccount } = await import("../dist/chrome.js");
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -230,6 +231,29 @@ describe("parseVisionBoxes (Gemini Vision Scan)", () => {
 
   test("returns empty array on malformed JSON", () => {
     assert.deepEqual(parseVisionBoxes("not json"), []);
+  });
+});
+
+describe("pickPreferredFlowPage and multi-account store", () => {
+  test("prefers an open /project/ tab over idle Flow home tabs", () => {
+    const pages = [
+      { url: () => "https://flow.google.com/?hl=en" },
+      { url: () => "https://flow.google.com/project/abc-123" },
+      { url: () => "https://flow.google.com/about" },
+    ];
+    assert.equal(pickPreferredFlowPage(pages)?.url(), "https://flow.google.com/project/abc-123");
+    assert.equal(pickPreferredFlowPage([pages[2], pages[0]])?.url(), "https://flow.google.com/?hl=en");
+    assert.equal(pickPreferredFlowPage([{ url: () => "https://example.com" }]), undefined);
+  });
+
+  test("adds and removes isolated account slots without touching default", () => {
+    const init = listFlowAccounts();
+    assert.equal(init.active, "default");
+    const { account } = addFlowAccount("Studio Pro Backup");
+    assert.ok(listFlowAccounts().accounts.some((a) => a.id === account.id));
+    assert.throws(() => removeFlowAccount("default"));
+    removeFlowAccount(account.id);
+    assert.equal(listFlowAccounts().accounts.some((a) => a.id === account.id), false);
   });
 });
 

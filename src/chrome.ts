@@ -1,8 +1,11 @@
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { execFile, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { chromium, type Browser, type Page } from "playwright-core";
+
+const runCmd = promisify(execFile);
 
 export const FLOW_URL = "https://flow.google.com/";
 // Flow's buttons are found by their English names ("Start generation", "Download"...), so Flow has to show in English
@@ -17,8 +20,92 @@ export const inEnglish = (url: string): string => {
 const FLOW_HOSTS = /^https:\/\/(flow\.google\.com|labs\.google\/fx)/;
 export const HOME_DIR = process.env.FLOW_MCP_HOME ?? join(homedir(), ".flow-mcp");
 export const PROFILE_DIR = join(HOME_DIR, "chrome-profile");
+export const PROFILES_ROOT = join(HOME_DIR, "profiles");
+export const ACCOUNTS_FILE = join(HOME_DIR, "accounts.json");
 export const CDP_PORT = Number(process.env.FLOW_MCP_CDP_PORT ?? 9333);
 const CDP_URL = `http://127.0.0.1:${CDP_PORT}`;
+
+export interface FlowAccount {
+  id: string;
+  label: string;
+  dir: string;
+  isDefault?: boolean;
+}
+
+interface AccountsStore {
+  active: string;
+  accounts: FlowAccount[];
+}
+
+function readAccountsStore(): AccountsStore {
+  const base: FlowAccount = { id: "default", label: "Account 1 (Default)", dir: PROFILE_DIR, isDefault: true };
+  if (!existsSync(ACCOUNTS_FILE)) return { active: "default", accounts: [base] };
+  try {
+    const raw = JSON.parse(readFileSync(ACCOUNTS_FILE, "utf8")) as Partial<AccountsStore>;
+    const list = Array.isArray(raw.accounts) && raw.accounts.length
+      ? raw.accounts.filter((a) => a && typeof a.id === "string" && typeof a.dir === "string" && typeof a.label === "string")
+      : [base];
+    if (!list.some((a) => a.id === "default")) list.unshift(base);
+    const active = list.some((a) => a.id === raw.active) ? (raw.active as string) : "default";
+    return { active, accounts: list };
+  } catch {
+    return { active: "default", accounts: [base] };
+  }
+}
+
+function writeAccountsStore(store: AccountsStore): void {
+  mkdirSync(HOME_DIR, { recursive: true });
+  writeFileSync(ACCOUNTS_FILE, JSON.stringify(store, null, 2), { mode: 0o600 });
+}
+
+export function listFlowAccounts(): AccountsStore {
+  return readAccountsStore();
+}
+
+export function activeProfileDir(): string {
+  const store = readAccountsStore();
+  return store.accounts.find((a) => a.id === store.active)?.dir ?? PROFILE_DIR;
+}
+
+export function addFlowAccount(label: string): { account: FlowAccount; store: AccountsStore } {
+  const clean = label.trim().slice(0, 60);
+  if (!clean) throw new Error("Account label is required.");
+  const store = readAccountsStore();
+  const baseSlug = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "account";
+  let id = baseSlug.slice(0, 32);
+  let n = 2;
+  while (store.accounts.some((a) => a.id === id)) {
+    id = `${baseSlug.slice(0, 26)}-${n++}`;
+  }
+  const dir = join(PROFILES_ROOT, id);
+  mkdirSync(dir, { recursive: true });
+  const account: FlowAccount = { id, label: clean, dir };
+  store.accounts.push(account);
+  writeAccountsStore(store);
+  return { account, store };
+}
+
+export function removeFlowAccount(id: string): AccountsStore {
+  if (id === "default") throw new Error("The default account cannot be removed.");
+  const store = readAccountsStore();
+  if (store.active === id) throw new Error("Switch to another account before removing the active one.");
+  const next = store.accounts.filter((a) => a.id !== id);
+  if (next.length === store.accounts.length) throw new Error(`Unknown account "${id}".`);
+  store.accounts = next;
+  writeAccountsStore(store);
+  return store;
+}
+
+// Pure helper: prefer an open /project/ tab over idle Flow home tabs so status never stays stuck red.
+export function pickPreferredFlowPage<T extends { url: () => string }>(pages: T[], only?: string): T | undefined {
+  const matching = pages.filter((p) => FLOW_HOSTS.test(p.url()) && (!only || p.url().includes(only)));
+  if (!matching.length) return undefined;
+  return (
+    matching.find((p) => /\/project\//.test(p.url())) ??
+    matching.find((p) => !/\/about|accounts\.google\.com/.test(p.url())) ??
+    matching[0]
+  );
+}
 
 export const CHROME_PATHS = [
   process.env.FLOW_MCP_CHROME,
@@ -49,13 +136,13 @@ export function chromeExecutable(): string {
   return chromePath;
 }
 
-async function launchChrome(): Promise<void> {
+async function launchChrome(profileDir = activeProfileDir()): Promise<void> {
   const chromePath = chromeExecutable();
-  mkdirSync(PROFILE_DIR, { recursive: true });
+  mkdirSync(profileDir, { recursive: true });
   const child = spawn(
     chromePath,
     [
-      `--user-data-dir=${PROFILE_DIR}`,
+      `--user-data-dir=${profileDir}`,
       `--remote-debugging-port=${CDP_PORT}`,
       "--no-first-run",
       "--no-default-browser-check",
@@ -69,6 +156,51 @@ async function launchChrome(): Promise<void> {
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`Chrome started but CDP port ${CDP_PORT} never came up.`);
+}
+
+async function closeActiveChrome(dirToClose: string): Promise<void> {
+  if (browser) {
+    try {
+      const cdp = await browser.newBrowserCDPSession().catch(() => null);
+      if (cdp) await cdp.send("Browser.close").catch(() => {});
+    } catch {
+      // Fall through to targeted process termination below.
+    }
+    await browser.close().catch(() => {});
+    browser = null;
+  }
+  for (let i = 0; i < 10; i++) {
+    if (!(await cdpUp())) return;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  // Only close the Flow Chrome process bound to our managed CDP profile dir.
+  const norm = resolve(dirToClose).toLowerCase();
+  if (process.platform === "win32") {
+    const ps = `Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.ToLower().Contains('${norm.replace(/'/g, "''")}') -and $_.CommandLine -match '--remote-debugging-port=${CDP_PORT}\\b' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+    await runCmd("powershell.exe", ["-NoProfile", "-Command", ps], { timeout: 10_000 }).catch(() => {});
+  } else {
+    await runCmd("pkill", ["-f", `--user-data-dir=${dirToClose}`], { timeout: 5_000 }).catch(() => {});
+  }
+  for (let i = 0; i < 15; i++) {
+    if (!(await cdpUp())) return;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
+export async function switchFlowAccount(id: string): Promise<AccountsStore> {
+  const store = readAccountsStore();
+  const target = store.accounts.find((a) => a.id === id);
+  if (!target) throw new Error(`Unknown account "${id}".`);
+  const prevDir = store.accounts.find((a) => a.id === store.active)?.dir ?? PROFILE_DIR;
+  if (store.active !== id || !(await cdpUp())) {
+    if (await cdpUp()) await closeActiveChrome(prevDir);
+    store.active = id;
+    writeAccountsStore(store);
+    mkdirSync(target.dir, { recursive: true });
+    await launchChrome(target.dir);
+    browser = await chromium.connectOverCDP(CDP_URL);
+  }
+  return store;
 }
 
 export async function getBrowser(): Promise<Browser> {
@@ -94,7 +226,7 @@ export async function getFlowPage(): Promise<Page> {
   if (!context) throw new Error("Chrome has no browser context; restart the Flow Chrome window.");
   // FLOW_MCP_TAB (part of an address) makes a test copy drive its own tab and never the shared Flow window.
   const only = process.env.FLOW_MCP_TAB;
-  const existing = context.pages().find((p) => FLOW_HOSTS.test(p.url()) && (!only || p.url().includes(only)));
+  const existing = pickPreferredFlowPage(context.pages(), only);
   if (only && !existing) throw new Error(`No Flow tab whose address contains "${only}" (FLOW_MCP_TAB).`);
   if (existing) {
     await ensureEnglish(existing);

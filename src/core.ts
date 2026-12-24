@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
+import { addFlowAccount, listFlowAccounts, removeFlowAccount, switchFlowAccount } from "./chrome.js";
 import { assemble, voiceTrack } from "./assemble.js";
 import { GEMINI_VOICES, geminiKey, saveGeminiKey, speakWithGemini } from "./gemini.js";
 import { FISH_DEFAULT_MODEL, FISH_MODELS, fishKey, saveFishKey, speakWithFish } from "./fish.js";
@@ -426,6 +427,10 @@ export const shapes = {
         "The character's whole description AFTER the change, e.g. the old one with 'navy coat' swapped for 'red coat'. Scenes quote it word for word to hold the design, so a stale colour in it fights the new portrait. Without it, the change is added to the end of the old description.",
       ),
   },
+  account_switch: { id: z.string().min(1).max(60) },
+  account_add: { label: z.string().min(1).max(60), switch_now: z.boolean().default(true) },
+  account_remove: { id: z.string().min(1).max(60) },
+  accounts: {},
   new_project: {
     title: z.string().max(80).optional().describe("Name for the new project, e.g. 'Desk lamp UGC ad'. Default: Flow's own date-and-time name."),
   },
@@ -556,7 +561,15 @@ export class LocalCore implements Core {
 
   async status({ detailed }: Args<"status">) {
     const flow = await getFlowState(detailed && !this.queue.busy);
-    return { flow, pacing: this.queue.pausedReason, output_root: OUTPUT_ROOT, jobs: this.queue.list().map(jobView) };
+    const store = listFlowAccounts();
+    const active = store.accounts.find((a) => a.id === store.active);
+    return {
+      flow,
+      account: { id: store.active, label: active?.label ?? "Account 1 (Default)", count: store.accounts.length },
+      pacing: this.queue.pausedReason,
+      output_root: OUTPUT_ROOT,
+      jobs: this.queue.list().map(jobView),
+    };
   }
 
   async generate({ project, scenes, max_credits }: Args<"generate">) {
@@ -833,6 +846,53 @@ export class LocalCore implements Core {
   async trash({ name }: Args<"trash">) {
     if (this.queue.busy) throw new Error(BUSY);
     return trashAsset(name);
+  }
+
+  async accounts() {
+    const store = listFlowAccounts();
+    const flow = await getFlowState(false).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
+    return { active: store.active, accounts: store.accounts.map(({ id, label, isDefault }) => ({ id, label, isDefault: Boolean(isDefault) })), flow };
+  }
+
+  async account_add({ label, switch_now }: Args<"account_add">) {
+    if (this.queue.busy) throw new Error(BUSY);
+    const { account, store } = addFlowAccount(label);
+    if (switch_now) {
+      await switchFlowAccount(account.id);
+      const flow = await getFlowState(false).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
+      return {
+        added: { id: account.id, label: account.label },
+        active: account.id,
+        accounts: listFlowAccounts().accounts.map(({ id, label: l, isDefault }) => ({ id, label: l, isDefault: Boolean(isDefault) })),
+        flow,
+      };
+    }
+    return {
+      added: { id: account.id, label: account.label },
+      active: store.active,
+      accounts: store.accounts.map(({ id, label: l, isDefault }) => ({ id, label: l, isDefault: Boolean(isDefault) })),
+    };
+  }
+
+  async account_switch({ id }: Args<"account_switch">) {
+    if (this.queue.busy) throw new Error(BUSY);
+    const store = await switchFlowAccount(id);
+    const flow = await getFlowState(false).catch((err) => ({ url: "", signedIn: false, inProject: false, hint: err instanceof Error ? err.message : String(err) }));
+    return {
+      switched: true,
+      active: store.active,
+      accounts: store.accounts.map(({ id: aid, label, isDefault }) => ({ id: aid, label, isDefault: Boolean(isDefault) })),
+      flow,
+    };
+  }
+
+  async account_remove({ id }: Args<"account_remove">) {
+    const store = removeFlowAccount(id);
+    return {
+      removed: id,
+      active: store.active,
+      accounts: store.accounts.map(({ id: aid, label, isDefault }) => ({ id: aid, label, isDefault: Boolean(isDefault) })),
+    };
   }
 
   async new_project({ title }: Args<"new_project">) {

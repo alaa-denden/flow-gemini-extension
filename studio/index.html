@@ -28,6 +28,7 @@ h1{font:800 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
 h1 span{background:linear-gradient(90deg,#38BDF8,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
 .status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:600 12.5px var(--body)}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--bone)}
+select.pill option{background:#0F1420;color:var(--bone)}
 button.pill{cursor:pointer;transition:border-color .15s,background .15s}
 button.pill:hover{border-color:var(--line-hi);background:rgba(56,189,248,.10)}
 .tally{width:9px;height:9px;border-radius:50%;background:var(--dim)}
@@ -193,7 +194,8 @@ audio{width:100%;margin-top:8px}
       <h1>Flow <span>Studio</span></h1>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="pill" id="openKeysBtn">⚙ Keys &amp; Plans</button>
+      <select id="hdrAcctSel" class="pill" title="Switch Google Flow account" style="width:auto;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer;display:none"></select>
+      <button type="button" class="pill" id="openKeysBtn">⚙ Keys &amp; Accounts</button>
       <div class="status" id="status"><span class="pill"><i class="tally"></i>Connecting…</span></div>
     </div>
   </header>
@@ -1322,8 +1324,14 @@ function renderStatus(st) {
   if (f.plan) renderStatus.plan = f.plan;
   $("#status").innerHTML = `<span class="pill"><i class="tally ${cls}"></i>${text}</span>${renderStatus.plan ? `<span class="pill">${esc(renderStatus.plan)}</span>` : ""}${renderStatus.credits !== undefined ? `<span class="pill">${renderStatus.credits.toLocaleString()} credits</span>` : ""}`;
   $("#hint").innerHTML = f.hint
-    ? `<div class="hint"><span>${esc(f.hint)}</span><a class="btn small" href="https://flow.google.com/" target="_blank" rel="noopener">Open Google Flow ↗</a></div>`
+    ? `<div class="hint"><span>${esc(f.hint)}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${f.signedIn && !f.inProject ? `<button type="button" class="btn small primary" id="hintNewProjBtn">＋ New Flow project</button>` : ""}<a class="btn small" href="https://flow.google.com/" target="_blank" rel="noopener">Open Google Flow ↗</a></div></div>`
     : "";
+  const np = $("#hintNewProjBtn");
+  if (np) np.onclick = async () => {
+    np.disabled = true; np.textContent = "Creating…";
+    try { await api("new_project", {}); toast("New Flow project opened!"); poll(true); }
+    catch (err) { toast(err.message, true); np.disabled = false; np.textContent = "＋ New Flow project"; }
+  };
   $("#pacing").innerHTML = st.pacing ? `<div class="pacing">⏱ ${esc(st.pacing)}</div>` : "";
   const jobs = [...st.jobs].filter((j) => !isImagesStudioName(j.project)).reverse();
   const sig = JSON.stringify(jobs.map((j) => [j.id, j.status, j.progress, j.files.length, j.credits, j.attempts, j.failed_scenes?.length ?? 0]));
@@ -1350,19 +1358,87 @@ async function poll(detailed = false) {
   } catch { $("#status").innerHTML = `<span class="pill"><i class="tally down"></i>Server offline</span>`; timer = setTimeout(poll, 5000); }
 }
 
+let ACCOUNTS = { active: "default", accounts: [{ id: "default", label: "Account 1 (Default)", isDefault: true }] };
+
+async function loadAccounts() {
+  try {
+    const out = await api("accounts");
+    ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+    renderHeaderAccounts();
+  } catch {}
+}
+
+function renderHeaderAccounts() {
+  const sel = $("#hdrAcctSel");
+  if (!sel) return;
+  if (!ACCOUNTS.accounts.length) { sel.style.display = "none"; return; }
+  sel.style.display = "";
+  sel.innerHTML = ACCOUNTS.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ACCOUNTS.active ? "selected" : ""}>👤 ${esc(a.label)}</option>`).join("")
+    + `<option value="__add__">＋ Add Google account…</option>`;
+}
+
+async function doSwitchAccount(id) {
+  if (!id || id === ACCOUNTS.active) return;
+  toast("Switching Google Flow account…");
+  try {
+    const out = await api("account_switch", { id });
+    ACCOUNTS = { active: out.active, accounts: out.accounts || ACCOUNTS.accounts };
+    renderHeaderAccounts();
+    renderStatus.credits = undefined;
+    renderStatus.plan = undefined;
+    if ($("#keysDlg").open) renderKeysHub();
+    toast("Account switched! Check the Flow Chrome window.");
+    poll(true);
+    loadCast().then((c) => { CAST = c; renderCast(); }).catch(() => {});
+  } catch (err) {
+    renderHeaderAccounts();
+    toast(err.message, true);
+  }
+}
+
+$("#hdrAcctSel").onchange = async (e) => {
+  const val = e.target.value;
+  if (val === "__add__") {
+    renderHeaderAccounts();
+    await loadAccounts();
+    renderKeysHub();
+    $("#keysDlg").showModal();
+    setTimeout(() => $("#hub_acctLabel")?.focus(), 80);
+    return;
+  }
+  await doSwitchAccount(val);
+};
+
 function renderKeysHub() {
   const flowOk = renderStatus.flowOk;
   const grid = $("#keysGrid");
   if (!grid) return;
+  const acctRows = ACCOUNTS.accounts.map((a) => {
+    const isActive = a.id === ACCOUNTS.active;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid ${isActive ? "var(--line-hi)" : "var(--line)"}">
+      <div style="font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 ${esc(a.label)}</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+        ${isActive
+          ? `<span class="tag-state ok">Active</span>`
+          : `<button type="button" class="btn small" data-acctswitch="${esc(a.id)}">Switch</button>${a.isDefault ? "" : `<button type="button" class="btn small ghost" data-acctrm="${esc(a.id)}" style="color:var(--bad);border-color:rgba(248,113,113,.35)">Remove</button>`}`}
+      </div>
+    </div>`;
+  }).join("");
   grid.innerHTML = `
     <div class="key-card">
       <div class="top">
-        <div class="title">Google Flow <span class="tag-tier">Free 50 cr/day · Pro · Ultra</span></div>
+        <div class="title">Google Flow Accounts <span class="tag-tier">Multi-profile Chrome</span></div>
         <span class="tag-state ${flowOk ? "ok" : "miss"}">${flowOk ? "Connected" : "Sign in / Open project"}</span>
       </div>
-      <div class="empty">Drives Nano Banana 3 (0 cr images), Omni 1.2 Flash, and Veo 3.1 Lite through your own Chrome session.</div>
+      <div class="empty">Each account keeps its own persistent Chrome profile. Switch in 1 click without logging out.</div>
+      <div style="display:grid;gap:6px">${acctRows}</div>
+      <div class="key-row" style="margin-top:2px">
+        <input type="text" id="hub_acctLabel" autocomplete="off" placeholder="New account name (e.g. Account 2 Pro)">
+        <button type="button" class="btn small primary" id="hub_acctAddBtn">＋ Add &amp; Open</button>
+      </div>
       <div class="key-row">
-        <a class="btn small primary" href="https://flow.google.com/" target="_blank" rel="noopener">Open Google Flow ↗</a>
+        <button type="button" class="btn small" id="hub_newProjBtn">＋ New Flow project</button>
+        <a class="btn small" href="https://flow.google.com/" target="_blank" rel="noopener">Open Google Flow ↗</a>
         <a class="btn small" href="/images">Open Images Studio</a>
       </div>
     </div>
@@ -1430,13 +1506,46 @@ function autoSelectReadyVoiceEngine() {
   save();
 }
 
-$("#openKeysBtn").onclick = () => { renderKeysHub(); $("#keysDlg").showModal(); };
+$("#openKeysBtn").onclick = async () => { await loadAccounts(); renderKeysHub(); $("#keysDlg").showModal(); };
 $("#keysCloseBtn").onclick = () => $("#keysDlg").close();
 $("#keysDlg").addEventListener("click", (e) => { if (e.target === $("#keysDlg")) $("#keysDlg").close(); });
 $("#keysDlg").addEventListener("close", () => {
   if (location.hash === "#keys") history.replaceState(null, "", location.pathname + location.search);
 });
 $("#keysGrid").addEventListener("click", async (e) => {
+  const sw = e.target.closest("button[data-acctswitch]");
+  if (sw) return void doSwitchAccount(sw.dataset.acctswitch);
+  const rm = e.target.closest("button[data-acctrm]");
+  if (rm) {
+    try {
+      const out = await api("account_remove", { id: rm.dataset.acctrm });
+      ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+      renderHeaderAccounts(); renderKeysHub(); toast("Account removed from switcher.");
+    } catch (err) { toast(err.message, true); }
+    return;
+  }
+  if (e.target.closest("#hub_acctAddBtn")) {
+    const label = $("#hub_acctLabel")?.value.trim();
+    if (!label) return toast("Enter a name for the new account first.", true);
+    const btn = $("#hub_acctAddBtn"); btn.disabled = true; btn.textContent = "Opening…";
+    try {
+      const out = await api("account_add", { label, switch_now: true });
+      ACCOUNTS = { active: out.active, accounts: out.accounts || [] };
+      renderHeaderAccounts(); renderKeysHub();
+      toast(`Opened Chrome for "${label}" — sign in to Google once.`);
+      renderStatus.credits = undefined; renderStatus.plan = undefined;
+      poll(true);
+    } catch (err) { toast(err.message, true); }
+    btn.disabled = false; btn.textContent = "＋ Add & Open";
+    return;
+  }
+  if (e.target.closest("#hub_newProjBtn")) {
+    const btn = $("#hub_newProjBtn"); btn.disabled = true; btn.textContent = "Creating…";
+    try { await api("new_project", {}); toast("New Flow project created!"); poll(true); }
+    catch (err) { toast(err.message, true); }
+    btn.disabled = false; btn.textContent = "＋ New Flow project";
+    return;
+  }
   const b = e.target.closest("button[data-hubsave]"); if (!b) return;
   const kind = b.dataset.hubsave;
   const map = {
@@ -1487,6 +1596,7 @@ for (const [id, path] of [["f_project", "frames"], ["s_project", "shots"], ["n_p
   try { [TECH, VOICES] = await Promise.all([api("techniques"), api("voices")]); } catch { VOICES = { kokoro: [], gemini: [] }; }
   applyPlace(VOICES.place);
   autoSelectReadyVoiceEngine();
+  loadAccounts();
   loadCast().then((c) => { CAST = c; renderCast(); }).catch(() => {});
   renderAll();
   const h = location.hash.slice(1);
