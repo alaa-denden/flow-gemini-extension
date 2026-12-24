@@ -227,6 +227,8 @@ async function probe(file: string): Promise<ClipInfo> {
   };
 }
 
+const ffmpegFilterPath = (p: string) => p.replace(/\\/g, "/").replace(/[:']/g, "\\$&");
+
 // Clips are normally scene-NN.mp4, but a film can also be cut from clips pulled out of Flow (clip-NN) or restyled
 // ones (edit-NN). Narration takes and previously assembled films are never treated as footage.
 function defaultClips(dir: string): string[] {
@@ -504,7 +506,7 @@ export async function assemble(o: AssembleOptions): Promise<{ output: string; cl
     markBox = await watermarkMask(samples, width, height, mask, o.watermark_margin ?? 0);
     if (markBox) {
       filters.push(`${infos.map((_, i) => `${vOut[i]}${aOut[i]}`).join("")}concat=n=${clips.length}:v=1:a=1[vraw][clipaudio]`);
-      filters.push(`[vraw]removelogo=filename=${mask.replace(/[\\:']/g, "\\$&")}[v]`);
+      filters.push(`[vraw]removelogo=filename='${ffmpegFilterPath(mask)}'[v]`);
       watermarkNote = "watermark painted out";
     } else {
       filters.push(`${infos.map((_, i) => `${vOut[i]}${aOut[i]}`).join("")}concat=n=${clips.length}:v=1:a=1[v][clipaudio]`);
@@ -576,7 +578,7 @@ export async function assemble(o: AssembleOptions): Promise<{ output: string; cl
         }
         const file = join(dir, `ghost-${n}.pgm`);
         writeFileSync(file, Buffer.concat([Buffer.from(`P5\n${width} ${height}\n255\n`), mask]));
-        return `removelogo=filename=${file.replace(/[\\:']/g, "\\$&")}:enable='between(t,${g.at.toFixed(2)},${g.to.toFixed(2)})'`;
+        return `removelogo=filename='${ffmpegFilterPath(file)}':enable='between(t,${g.at.toFixed(2)},${g.to.toFixed(2)})'`;
       });
       const fixed = output.replace(/\.mp4$/, "") + "-ghosts.mp4";
       try {

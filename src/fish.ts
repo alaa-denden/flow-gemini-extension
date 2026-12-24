@@ -26,12 +26,23 @@ export async function saveFishKey(raw: string): Promise<{ saved: true; ending: s
   if (!/^[A-Za-z0-9._~+/=-]{16,512}$/.test(key) || /^(YOUR|PASTE|<|\$)/i.test(key) || /_KEY|KEY_HERE|EXAMPLE/i.test(key)) {
     throw new Error("That doesn't look like a Fish Audio API key. Copy it from https://fish.audio/app/api-keys/ with no spaces.");
   }
-  const res = await fetch("https://api.fish.audio/model?page_size=1", {
-    headers: { Authorization: `Bearer ${key}` },
+  // /model is publicly readable without auth, so probe /v1/tts with an empty body (0 credits spent):
+  // 401 = invalid token, 403 = scoped key missing tts:write, 400/422 = authenticated and authorized for TTS.
+  const res = await fetch("https://api.fish.audio/v1/tts", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", model: FISH_DEFAULT_MODEL },
+    body: "{}",
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   if (!res) throw new Error("Couldn't reach Fish Audio to verify the key. Check your internet connection.");
-  if (!res.ok) throw new Error(`Fish Audio rejected that key (HTTP ${res.status}). Your previous key, if any, is unchanged.`);
+  if (res.status === 401) throw new Error("Fish Audio rejected that key (HTTP 401 Invalid Token). Your previous key, if any, is unchanged.");
+  if (res.status === 403) {
+    const scope = res.headers.get("x-fish-required-scope") || "tts:write";
+    throw new Error(`Fish Audio key is valid, but missing the "${scope}" scope. Edit it at https://fish.audio/app/api-keys/ to enable "${scope}", or create a Classic API key.`);
+  }
+  if (![400, 422].includes(res.status) && !res.ok) {
+    throw new Error(`Fish Audio rejected that key (HTTP ${res.status}). Your previous key, if any, is unchanged.`);
+  }
   mkdirSync(dirname(KEY_FILE), { recursive: true });
   writeFileSync(KEY_FILE, key, { mode: 0o600 });
   chmodSync(KEY_FILE, 0o600);

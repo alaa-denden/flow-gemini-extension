@@ -40,7 +40,24 @@ export async function saveElevenLabsKey(raw: string): Promise<{ saved: true; end
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   if (!res) throw new Error("Couldn't reach ElevenLabs to verify the key. Check your internet connection.");
-  if (!res.ok) throw new Error(`ElevenLabs rejected that key (HTTP ${res.status}). Your previous key, if any, is unchanged.`);
+  if (res.status === 401) {
+    // Scoped keys with only text_to_speech enabled return 401 on /v1/models; probe TTS with an empty body (0 credits).
+    const probe = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_DEFAULT_VOICE}`, {
+      method: "POST",
+      headers: { "xi-api-key": key, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => null);
+    if (!probe || (probe.status !== 422 && probe.status !== 400 && !probe.ok)) {
+      const detail = probe ? await probe.text().catch(() => "") : "";
+      if (/missing_permissions|text_to_speech/i.test(detail)) {
+        throw new Error('ElevenLabs key is missing the "text_to_speech" permission. Enable it at https://elevenlabs.io/app/settings/api-keys.');
+      }
+      throw new Error(`ElevenLabs rejected that key (HTTP ${probe?.status ?? res.status}). Your previous key, if any, is unchanged.`);
+    }
+  } else if (!res.ok) {
+    throw new Error(`ElevenLabs rejected that key (HTTP ${res.status}). Your previous key, if any, is unchanged.`);
+  }
   mkdirSync(dirname(KEY_FILE), { recursive: true });
   writeFileSync(KEY_FILE, key, { mode: 0o600 });
   chmodSync(KEY_FILE, 0o600);
